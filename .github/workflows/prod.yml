@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.js'
+      - 'package.json'
 
 permissions:
   contents: write
@@ -48,6 +54,8 @@ jobs:
           npm run build
           echo "✅ Build completed"
           du -sh dist/
+        env:
+          VITE_AI_API_URL: https://portfolio-ai-prod-psi.vercel.app
 
       - name: 🚀 Deploy to Firebase Prod
         run: npx firebase-tools@latest deploy --only hosting:prod --project overall-project-b04ff
