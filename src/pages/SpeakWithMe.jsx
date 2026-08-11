@@ -1,43 +1,58 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiSend, FiUser, FiZap, FiTrash2 } from 'react-icons/fi';
+import { FiSend, FiUser, FiZap, FiTrash2, FiCpu } from 'react-icons/fi';
 import PageWrapper from '../components/PageWrapper';
 import './SpeakWithMe.css';
 
 const API_URL = import.meta.env.VITE_AI_API_URL || 'http://localhost:8000';
 
 const SUGGESTIONS = [
-  'Do you know React?',
-  'Tell me about your projects',
-  'What is your education background?',
-  'What are your achievements?',
-  'How can I contact you?',
+  { icon: '⚛️', text: 'Do you know React?' },
+  { icon: '🚀', text: 'Tell me about your projects' },
+  { icon: '🎓', text: 'What is your education?' },
+  { icon: '🏆', text: 'What are your achievements?' },
+  { icon: '🤝', text: 'How can I contact you?' },
+  { icon: '♟️', text: 'What are your hobbies?' },
 ];
+
+function TypingDots() {
+  return (
+    <div className="typing-dots">
+      <span /><span /><span />
+    </div>
+  );
+}
 
 export default function SpeakWithMe() {
   const [messages, setMessages] = useState([
-    { role: 'model', text: "Hey! I'm Sasikumar's AI. Ask me anything about him — skills, projects, experience, or just say hi! 👋" }
+    { role: 'model', text: "Hey! I'm Sasikumar's AI twin 🤖\nAsk me anything about him — skills, projects, experience, or just say hi!" }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const bottomRef = useRef(null);
+  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
+  const inputRef = useRef(null);
 
+  // Only scroll inside the chat container, not the page
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const container = messagesContainerRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
   }, [messages, loading]);
 
   const sendMessage = async (text) => {
-    const userText = text || input.trim();
+    const userText = (text || input).trim();
     if (!userText || loading) return;
 
     setInput('');
-    setMessages(prev => [...prev, { role: 'user', text: userText }]);
+    const newMessages = [...messages, { role: 'user', text: userText }];
+    setMessages(newMessages);
     setLoading(true);
 
     try {
-      const history = messages
-        .slice(1) // skip the greeting
-        .map(m => ({ role: m.role, text: m.text }));
+      // history = all messages except the first greeting
+      const history = messages.slice(1).map(m => ({ role: m.role, text: m.text }));
 
       const res = await fetch(`${API_URL}/chat`, {
         method: 'POST',
@@ -45,12 +60,15 @@ export default function SpeakWithMe() {
         body: JSON.stringify({ message: userText, history }),
       });
 
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       setMessages(prev => [...prev, { role: 'model', text: data.reply }]);
-    } catch {
-      setMessages(prev => [...prev, { role: 'model', text: "Oops! Something went wrong. Please try again." }]);
+    } catch (err) {
+      console.error('Chat error:', err);
+      setMessages(prev => [...prev, { role: 'model', text: "I'm having trouble connecting right now. Please try again in a moment! 🔄" }]);
     } finally {
       setLoading(false);
+      inputRef.current?.focus();
     }
   };
 
@@ -59,112 +77,165 @@ export default function SpeakWithMe() {
   };
 
   const clearChat = () => {
-    setMessages([{ role: 'model', text: "Hey! I'm Sasikumar's AI. Ask me anything about him — skills, projects, experience, or just say hi! 👋" }]);
+    setMessages([{ role: 'model', text: "Hey! I'm Sasikumar's AI twin 🤖\nAsk me anything about him — skills, projects, experience, or just say hi!" }]);
+    setInput('');
   };
+
+  const showSuggestions = messages.length <= 1 && !loading;
 
   return (
     <PageWrapper>
-      <div className="section-wrapper speak-wrapper">
-        <motion.p className="section-subtitle" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>// speak_with_me()</motion.p>
-        <motion.h1 className="section-title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          Speak <span className="gradient-text">With Me</span>
-        </motion.h1>
-        <motion.p className="speak-intro" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          Chat with my AI — ask anything about my skills, projects, or background.
-        </motion.p>
+      <div className="speak-page">
 
-        <motion.div className="chat-container" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+        {/* Background effects */}
+        <div className="speak-bg">
+          <div className="speak-orb orb-1" />
+          <div className="speak-orb orb-2" />
+          <div className="speak-grid" />
+        </div>
 
+        <div className="speak-content">
           {/* Header */}
-          <div className="chat-header">
-            <div className="chat-header-left">
-              <div className="chat-avatar"><FiZap /></div>
-              <div>
-                <p className="chat-name">Sasikumar AI</p>
-                <p className="chat-status mono"><span className="status-dot" />Online</p>
+          <motion.div className="speak-header" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <p className="section-subtitle mono">// speak_with_me()</p>
+            <h1 className="section-title">
+              Chat with my <span className="gradient-text">AI Twin</span>
+            </h1>
+            <p className="speak-desc">
+              Powered by Gemini · Ask anything about Sasikumar
+            </p>
+          </motion.div>
+
+          {/* Chat window */}
+          <motion.div className="chat-window" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
+
+            {/* Chat top bar */}
+            <div className="chat-topbar">
+              <div className="chat-topbar-left">
+                <div className="ai-avatar-wrap">
+                  <div className="ai-avatar">
+                    <FiCpu />
+                  </div>
+                  <span className="ai-pulse" />
+                </div>
+                <div className="ai-info">
+                  <span className="ai-name">Sasikumar AI</span>
+                  <span className="ai-status">
+                    <span className="status-dot" />
+                    Online · Gemini 2.5 Flash
+                  </span>
+                </div>
+              </div>
+              <div className="chat-topbar-right">
+                <span className="chat-badge mono">AI</span>
+                <button className="clear-btn" onClick={clearChat} title="Clear chat">
+                  <FiTrash2 />
+                </button>
               </div>
             </div>
-            <button className="chat-clear-btn" onClick={clearChat} title="Clear chat"><FiTrash2 /></button>
-          </div>
 
-          {/* Messages */}
-          <div className="chat-messages">
-            <AnimatePresence initial={false}>
-              {messages.map((msg, i) => (
+            {/* Messages area */}
+            <div className="chat-messages" ref={messagesContainerRef}>
+              <AnimatePresence initial={false}>
+                {messages.map((msg, i) => (
+                  <motion.div
+                    key={i}
+                    className={`msg-row ${msg.role}`}
+                    initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                  >
+                    {msg.role === 'model' && (
+                      <div className="msg-avatar model-av"><FiZap /></div>
+                    )}
+                    <div className={`msg-bubble ${msg.role}`}>
+                      <p>{msg.text}</p>
+                      {msg.role === 'model' && i === 0 && (
+                        <div className="bubble-badge mono">AI Twin</div>
+                      )}
+                    </div>
+                    {msg.role === 'user' && (
+                      <div className="msg-avatar user-av"><FiUser /></div>
+                    )}
+                  </motion.div>
+                ))}
+
+                {loading && (
+                  <motion.div
+                    key="typing"
+                    className="msg-row model"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <div className="msg-avatar model-av"><FiZap /></div>
+                    <div className="msg-bubble model typing-msg">
+                      <TypingDots />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Suggestions */}
+            <AnimatePresence>
+              {showSuggestions && (
                 <motion.div
-                  key={i}
-                  className={`chat-bubble-wrap ${msg.role === 'user' ? 'user' : 'model'}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25 }}
+                  className="suggestions-wrap"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
                 >
-                  {msg.role === 'model' && (
-                    <div className="bubble-avatar model-avatar"><FiZap /></div>
-                  )}
-                  <div className={`chat-bubble ${msg.role}`}>
-                    {msg.text}
-                  </div>
-                  {msg.role === 'user' && (
-                    <div className="bubble-avatar user-avatar"><FiUser /></div>
-                  )}
-                </motion.div>
-              ))}
-
-              {loading && (
-                <motion.div className="chat-bubble-wrap model" initial={{ opacity: 0 }} animate={{ opacity: 1 }} key="typing">
-                  <div className="bubble-avatar model-avatar"><FiZap /></div>
-                  <div className="chat-bubble model typing-bubble">
-                    <span /><span /><span />
+                  <p className="suggestions-label mono">// quick_questions</p>
+                  <div className="suggestions-grid">
+                    {SUGGESTIONS.map((s, i) => (
+                      <motion.button
+                        key={i}
+                        className="suggestion-pill"
+                        onClick={() => sendMessage(s.text)}
+                        initial={{ opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.3 + i * 0.05 }}
+                        whileHover={{ scale: 1.04, y: -2 }}
+                        whileTap={{ scale: 0.96 }}
+                      >
+                        <span className="pill-icon">{s.icon}</span>
+                        <span>{s.text}</span>
+                      </motion.button>
+                    ))}
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
-            <div ref={bottomRef} />
-          </div>
 
-          {/* Suggestions */}
-          {messages.length <= 1 && (
-            <div className="chat-suggestions">
-              {SUGGESTIONS.map((s, i) => (
+            {/* Input bar */}
+            <div className="chat-inputbar">
+              <div className="input-wrap">
+                <textarea
+                  ref={inputRef}
+                  className="chat-textarea"
+                  placeholder="Ask me anything about Sasikumar..."
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  onKeyDown={handleKey}
+                  rows={1}
+                  disabled={loading}
+                />
                 <motion.button
-                  key={i}
-                  className="suggestion-chip"
-                  onClick={() => sendMessage(s)}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.06 }}
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
+                  className="send-btn"
+                  onClick={() => sendMessage()}
+                  disabled={!input.trim() || loading}
+                  whileHover={{ scale: 1.08 }}
+                  whileTap={{ scale: 0.92 }}
                 >
-                  {s}
+                  <FiSend />
                 </motion.button>
-              ))}
+              </div>
+              <p className="input-hint mono">↵ Enter to send · Shift+Enter for new line · Clears on refresh</p>
             </div>
-          )}
 
-          {/* Input */}
-          <div className="chat-input-row">
-            <textarea
-              className="chat-input"
-              placeholder="Ask me anything..."
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={handleKey}
-              rows={1}
-              disabled={loading}
-            />
-            <motion.button
-              className="chat-send-btn"
-              onClick={() => sendMessage()}
-              disabled={!input.trim() || loading}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.93 }}
-            >
-              <FiSend />
-            </motion.button>
-          </div>
-          <p className="chat-note mono">Temporary chat — clears on refresh</p>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
     </PageWrapper>
   );
