@@ -45,7 +45,8 @@ jobs:
       - name: 🚀 Deploy to Vercel Prod
         run: |
           rm -rf .vercel
-          npx vercel --token ${{ secrets.VERCEL_TOKEN }} --yes --prod
+          npx vercel --token ${{ secrets.VERCEL_TOKEN }} --yes --prod \
+            --scope ${{ secrets.VERCEL_ORG_ID }}
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROD_PROJECT_ID }}
