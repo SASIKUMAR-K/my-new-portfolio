@@ -25,3 +25,23 @@ dist-ssr
 
 # Firebase
 .firebase/
+
+# Vercel
+.vercel
+.env.local
+
+# Terraform
+backend/terraform/.terraform/
+backend/terraform/.terraform.lock.hcl
+backend/terraform/terraform.tfvars
+backend/terraform/terraform.tfstate
+backend/terraform/terraform.tfstate.backup
+
+# Python
+__pycache__/
+*.pyc
+.env
+backend/.venv/
+
+.vercel
+.env*

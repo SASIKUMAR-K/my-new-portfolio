@@ -1,0 +1,146 @@
+name: 🔧 Backend Dev - Build & Deploy (PR)
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: write
+  statuses: write
+
+jobs:
+  backend-dev-deploy:
+    name: Deploy Backend to Vercel Dev
+    runs-on: ubuntu-latest
+    environment:
+      name: backend-dev
+      url: https://portfolio-ai-dev-murex.vercel.app
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 📦 Install dependencies
+        run: |
+          pip install -r backend/requirements.txt
+          echo "✅ Dependencies installed"
+
+      - name: 🔍 Lint check
+        run: |
+          pip install flake8
+          flake8 backend/app --max-line-length=120 --ignore=E501,W503
+          echo "✅ Lint passed"
+
+      - name: 🚀 Deploy to Vercel Dev
+        run: |
+          npm install -g vercel
+          vercel --cwd backend --prod --yes --token ${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_DEV_PROJECT_ID }}
+
+      - name: 🏷️ Create Pre-release Tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUMBER=${{ github.event.pull_request.number }}
+          SHA_SHORT=$(git rev-parse --short HEAD)
+          VERSION="backend-v0.0.0-pr${PR_NUMBER}-${SHA_SHORT}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git tag "$VERSION" || echo "Tag exists, skipping"
+          git push origin "$VERSION" || echo "Tag push skipped"
+
+          gh release create "$VERSION" \
+            --title "Backend Pre-release: PR #${PR_NUMBER}" \
+            --notes "## 🔧 Backend Dev Pre-release
+
+          **PR:** #${PR_NUMBER} - ${{ github.event.pull_request.title }}
+          **Branch:** \`${{ github.head_ref }}\`
+          **Commit:** \`${SHA_SHORT}\`
+          **Author:** @${{ github.actor }}
+
+          **🌐 Dev Preview:** https://portfolio-ai-dev-murex.vercel.app
+
+          > Automated pre-release from PR. Not for production use." \
+            --prerelease \
+            --target ${{ github.sha }} || echo "Release exists, skipping"
+
+      - name: 💬 Post PR Comment
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const sha = context.payload.pull_request.head.sha;
+            const shortSha = sha.substring(0, 7);
+            const prNumber = context.payload.pull_request.number;
+            const version = `backend-v0.0.0-pr${prNumber}-${shortSha}`;
+            const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+
+            const body = `## 🔧 Backend Dev Deployment Report
+
+            | Detail | Value |
+            |--------|-------|
+            | **Status** | ✅ Success |
+            | **Environment** | Backend Dev |
+            | **Pre-release Version** | \`${version}\` |
+            | **Commit** | \`${shortSha}\` |
+            | **Branch** | \`${{ github.head_ref }}\` |
+            | **Author** | @${{ github.actor }} |
+            | **Workflow Run** | [View Details](${runUrl}) |
+
+            ### ✅ Steps Completed
+            - 📥 Code checkout
+            - 🐍 Python 3.11 setup
+            - 📦 Dependencies installed
+            - 🔍 Lint check passed
+            - 🚀 Deployed to Vercel Dev
+            - 🏷️ Pre-release \`${version}\` created
+
+            ### 🌐 Preview
+            **Backend Dev URL:** https://portfolio-ai-dev-murex.vercel.app
+            **Health Check:** https://portfolio-ai-dev-murex.vercel.app/health
+
+            ---
+            *Triggered by PR #${prNumber} • [View Workflow Run](${runUrl})*`;
+
+            const comments = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber
+            });
+
+            const botComment = comments.data.find(c =>
+              c.user.type === 'Bot' && c.body.includes('Backend Dev Deployment Report')
+            );
+
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                body
+              });
+            }
