@@ -26,6 +26,10 @@ dist-ssr
 # Firebase
 .firebase/
 
+# Vercel
+.vercel
+.env.local
+
 # Terraform
 backend/terraform/.terraform/
 backend/terraform/.terraform.lock.hcl

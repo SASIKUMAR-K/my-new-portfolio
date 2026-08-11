@@ -45,7 +45,9 @@ jobs:
           echo "✅ Lint passed"
 
       - name: 🚀 Deploy to Vercel Dev
-        run: npx vercel --token ${{ secrets.VERCEL_TOKEN }} --yes --prod
+        run: |
+          rm -rf .vercel
+          npx vercel --token ${{ secrets.VERCEL_TOKEN }} --yes --prod
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_DEV_PROJECT_ID }}
