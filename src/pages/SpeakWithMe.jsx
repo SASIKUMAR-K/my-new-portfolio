@@ -4,7 +4,7 @@ import { FiSend, FiUser, FiZap, FiTrash2, FiCpu } from 'react-icons/fi';
 import PageWrapper from '../components/PageWrapper';
 import './SpeakWithMe.css';
 
-const API_URL = import.meta.env.VITE_AI_API_URL || 'http://localhost:8000';
+const API_URL = import.meta.env.VITE_AI_API_URL || 'https://portfolio-ai-prod-psi.vercel.app';
 
 const SUGGESTIONS = [
   { icon: '⚛️', text: 'Do you know React?' },
