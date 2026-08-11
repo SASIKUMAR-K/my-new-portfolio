@@ -46,9 +46,8 @@ jobs:
 
       - name: 🚀 Deploy to Vercel Dev
         run: |
-          rm -rf .vercel
-          npx vercel --token ${{ secrets.VERCEL_TOKEN }} --yes --prod \
-            --scope ${{ secrets.VERCEL_ORG_ID }}
+          npm install -g vercel
+          vercel --cwd backend --prod --yes --token ${{ secrets.VERCEL_TOKEN }}
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_DEV_PROJECT_ID }}
