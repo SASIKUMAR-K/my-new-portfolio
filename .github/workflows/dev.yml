@@ -4,6 +4,12 @@ on:
   pull_request:
     branches:
       - main
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.js'
+      - 'package.json'
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -51,6 +57,8 @@ jobs:
           echo "✅ Build completed"
           echo "Build output size:"
           du -sh dist/
+        env:
+          VITE_AI_API_URL: https://portfolio-ai-dev-murex.vercel.app
 
       - name: 🚀 Deploy to Firebase Dev
         run: npx firebase-tools@latest deploy --only hosting:dev --project overall-project-b04ff
