@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: backend-dev
-      url: https://portfolio-ai-dev.vercel.app
+      url: https://portfolio-ai-dev-murex.vercel.app
 
     steps:
       - name: 📥 Checkout code
@@ -45,11 +45,7 @@ jobs:
           echo "✅ Lint passed"
 
       - name: 🚀 Deploy to Vercel Dev
-        run: |
-          npx vercel --token ${{ secrets.VERCEL_TOKEN }} \
-            --yes --prod \
-            -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} \
-            -e ALLOWED_ORIGINS="https://sasikumar-k-dev.web.app,http://localhost:5173"
+        run: npx vercel --token ${{ secrets.VERCEL_TOKEN }} --yes --prod
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_DEV_PROJECT_ID }}
@@ -77,7 +73,7 @@ jobs:
           **Commit:** \`${SHA_SHORT}\`
           **Author:** @${{ github.actor }}
 
-          **🌐 Dev Preview:** https://portfolio-ai-dev.vercel.app
+          **🌐 Dev Preview:** https://portfolio-ai-dev-murex.vercel.app
 
           > Automated pre-release from PR. Not for production use." \
             --prerelease \
@@ -115,8 +111,8 @@ jobs:
             - 🏷️ Pre-release \`${version}\` created
 
             ### 🌐 Preview
-            **Backend Dev URL:** https://portfolio-ai-dev.vercel.app
-            **Health Check:** https://portfolio-ai-dev.vercel.app/health
+            **Backend Dev URL:** https://portfolio-ai-dev-murex.vercel.app
+            **Health Check:** https://portfolio-ai-dev-murex.vercel.app/health
 
             ---
             *Triggered by PR #${prNumber} • [View Workflow Run](${runUrl})*`;

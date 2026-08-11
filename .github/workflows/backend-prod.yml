@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: backend-prod
-      url: https://portfolio-ai-prod.vercel.app
+      url: https://portfolio-ai-prod-psi.vercel.app
 
     steps:
       - name: 📥 Checkout code
@@ -43,11 +43,7 @@ jobs:
           echo "✅ Lint passed"
 
       - name: 🚀 Deploy to Vercel Prod
-        run: |
-          npx vercel --token ${{ secrets.VERCEL_TOKEN }} \
-            --yes --prod \
-            -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} \
-            -e ALLOWED_ORIGINS="https://sasikumar-k.web.app"
+        run: npx vercel --token ${{ secrets.VERCEL_TOKEN }} --yes --prod
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROD_PROJECT_ID }}
@@ -83,7 +79,7 @@ jobs:
           **Deployed by:** @${{ github.actor }}
           **Date:** $(date -u '+%Y-%m-%d %H:%M UTC')
 
-          **🌐 Live URL:** https://portfolio-ai-prod.vercel.app
-          **Health Check:** https://portfolio-ai-prod.vercel.app/health" \
+          **🌐 Live URL:** https://portfolio-ai-prod-psi.vercel.app
+          **Health Check:** https://portfolio-ai-prod-psi.vercel.app/health" \
             --latest \
             --target ${{ github.sha }}
