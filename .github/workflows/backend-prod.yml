@@ -1,0 +1,89 @@
+name: 🚀 Backend Prod - Build & Deploy (Merge)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+
+permissions:
+  contents: write
+  checks: write
+  statuses: write
+
+jobs:
+  backend-prod-deploy:
+    name: Deploy Backend to Vercel Prod
+    runs-on: ubuntu-latest
+    environment:
+      name: backend-prod
+      url: https://portfolio-ai-prod.vercel.app
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 📦 Install dependencies
+        run: |
+          pip install -r backend/requirements.txt
+          echo "✅ Dependencies installed"
+
+      - name: 🔍 Lint check
+        run: |
+          pip install flake8
+          flake8 backend/app --max-line-length=120 --ignore=E501,W503
+          echo "✅ Lint passed"
+
+      - name: 🚀 Deploy to Vercel Prod
+        run: |
+          npx vercel --token ${{ secrets.VERCEL_TOKEN }} \
+            --yes --prod \
+            -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} \
+            -e ALLOWED_ORIGINS="https://sasikumar-k.web.app"
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROD_PROJECT_ID }}
+
+      - name: 🏷️ Create Version Tag & Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          LATEST=$(git tag --sort=-v:refname | grep -E '^backend-v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
+          if [ -z "$LATEST" ]; then
+            VERSION="backend-v1.0.0"
+          else
+            MAJOR=$(echo $LATEST | sed 's/backend-v//' | cut -d. -f1)
+            MINOR=$(echo $LATEST | cut -d. -f2)
+            PATCH=$(echo $LATEST | cut -d. -f3)
+            VERSION="backend-v${MAJOR}.${MINOR}.$((PATCH + 1))"
+          fi
+
+          SHA_SHORT=$(git rev-parse --short HEAD)
+          echo "Creating release: $VERSION"
+
+          git tag "$VERSION"
+          git push origin "$VERSION"
+
+          gh release create "$VERSION" \
+            --title "Backend Release $VERSION" \
+            --notes "## 🚀 Backend Production Release $VERSION
+
+          **Commit:** \`${SHA_SHORT}\`
+          **Deployed by:** @${{ github.actor }}
+          **Date:** $(date -u '+%Y-%m-%d %H:%M UTC')
+
+          **🌐 Live URL:** https://portfolio-ai-prod.vercel.app
+          **Health Check:** https://portfolio-ai-prod.vercel.app/health" \
+            --latest \
+            --target ${{ github.sha }}

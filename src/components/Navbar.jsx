@@ -14,6 +14,7 @@ const links = [
   { to: '/leadership', label: 'Leadership' },
   { to: '/hobbies', label: 'Hobbies' },
   { to: '/social', label: 'Social' },
+  { to: '/speak', label: 'Speak with Me' },
 ];
 
 export default function Navbar() {
