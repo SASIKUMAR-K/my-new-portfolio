@@ -11,6 +11,7 @@ import Achievements from './pages/Achievements';
 import Leadership from './pages/Leadership';
 import Hobbies from './pages/Hobbies';
 import Social from './pages/Social';
+import SpeakWithMe from './pages/SpeakWithMe';
 import './App.css';
 
 function AnimatedRoutes() {
@@ -27,6 +28,7 @@ function AnimatedRoutes() {
         <Route path="/leadership" element={<Leadership />} />
         <Route path="/hobbies" element={<Hobbies />} />
         <Route path="/social" element={<Social />} />
+        <Route path="/speak" element={<SpeakWithMe />} />
       </Routes>
     </AnimatePresence>
   );
