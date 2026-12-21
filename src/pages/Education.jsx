@@ -75,7 +75,7 @@ export default function Education() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          Career &amp; <span className="gradient-text">Academic Pedigree</span>
+          Career &amp; <em className="serif-italic gradient-text">Academic Pedigree</em>
         </motion.h1>
         <p className="section-lead">
           From School Second Rank and an 8.6 CGPA engineering degree to System Engineer at Tata Consultancy Services.

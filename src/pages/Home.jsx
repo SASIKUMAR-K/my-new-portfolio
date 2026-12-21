@@ -6,80 +6,30 @@ import {
   FiGithub,
   FiLinkedin,
   FiDownload,
-  FiCode,
   FiCpu,
-  FiZap,
   FiTerminal,
-  FiLayers,
   FiSend,
-  FiAward,
   FiExternalLink,
   FiBriefcase,
+  FiMapPin,
+  FiLayers,
+  FiZap,
 } from 'react-icons/fi';
 import { SiLeetcode } from 'react-icons/si';
 import profileImg from '../assets/profile.jpg';
 import PageWrapper from '../components/PageWrapper';
+import ProjectVisual from '../components/ProjectVisual';
 import { DEV_PROJECTS, PROFILE } from '../data/portfolioData';
 import { useNexus } from '../context/nexusContext';
 import { soundEngine } from '../utils/soundEngine';
 import './Home.css';
 
 const ROLES = [
-  'System Engineer @ TCS',
-  'Full-Stack & Cloud Architect',
-  '600+ LeetCode Problem Solver',
-  'AI & IoT Systems Innovator',
+  'System Engineer @ Tata Consultancy Services',
+  'Full-Stack & Cloud Systems Architect',
+  '600+ LeetCode Algorithmic Problem Solver',
+  'AI Agents & Embedded IoT Builder',
 ];
-
-const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#⚡∆◊';
-
-function ScrambleName({ text }) {
-  const [display, setDisplay] = useState(text);
-  const timerRef = useRef(null);
-
-  const triggerScramble = () => {
-    let iter = 0;
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
-      setDisplay(
-        text
-          .split('')
-          .map((ch, idx) => {
-            if (ch === ' ') return ' ';
-            if (idx < iter) return text[idx];
-            return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-          })
-          .join('')
-      );
-      iter += 0.45;
-      if (iter >= text.length) {
-        clearInterval(timerRef.current);
-        setDisplay(text);
-      }
-    }, 32);
-  };
-
-  useEffect(() => {
-    triggerScramble();
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return (
-    <span
-      className="name-highlight syne-font"
-      onMouseEnter={() => {
-        soundEngine.playHover();
-        triggerScramble();
-      }}
-      data-cursor="DECODE"
-    >
-      {display}
-    </span>
-  );
-}
 
 function TypeWriter({ words }) {
   const [index, setIndex] = useState(0);
@@ -88,10 +38,10 @@ function TypeWriter({ words }) {
 
   useEffect(() => {
     const word = words[index % words.length];
-    const speed = deleting ? 36 : 75;
+    const speed = deleting ? 32 : 68;
     const timeout = setTimeout(() => {
       if (!deleting && text === word) {
-        setTimeout(() => setDeleting(true), 1900);
+        setTimeout(() => setDeleting(true), 2000);
         return;
       }
       if (deleting && text === '') {
@@ -112,27 +62,27 @@ function TypeWriter({ words }) {
   );
 }
 
-function HologramTilt({ children }) {
+function CollectorDossierCard() {
   const ref = useRef(null);
-  const rotateX = useSpring(useMotionValue(0), { stiffness: 210, damping: 22 });
-  const rotateY = useSpring(useMotionValue(0), { stiffness: 210, damping: 22 });
+  const rotateX = useSpring(useMotionValue(0), { stiffness: 200, damping: 24 });
+  const rotateY = useSpring(useMotionValue(0), { stiffness: 200, damping: 24 });
   const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
 
-  const handleMouse = (e) => {
+  const onMove = (e) => {
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    rotateX.set(-(e.clientY - cy) / 16);
-    rotateY.set((e.clientX - cx) / 16);
+    rotateX.set(-(e.clientY - cy) / 22);
+    rotateY.set((e.clientX - cx) / 22);
     setGlare({
       x: ((e.clientX - rect.left) / rect.width) * 100,
       y: ((e.clientY - rect.top) / rect.height) * 100,
-      opacity: 0.25,
+      opacity: 0.22,
     });
   };
 
-  const reset = () => {
+  const onLeave = () => {
     rotateX.set(0);
     rotateY.set(0);
     setGlare((g) => ({ ...g, opacity: 0 }));
@@ -141,82 +91,126 @@ function HologramTilt({ children }) {
   return (
     <motion.div
       ref={ref}
-      className="holo-tilt-stage"
-      onMouseMove={handleMouse}
-      onMouseLeave={reset}
+      className="collector-card nexus-glass"
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
       style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
     >
       <div
-        className="holo-glare"
+        className="collector-glare"
         style={{
           opacity: glare.opacity,
-          background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.35), transparent 60%)`,
+          background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.45), transparent 60%)`,
         }}
       />
-      {children}
+
+      <div className="cc-topbar mono">
+        <span className="cc-live">
+          <span className="cc-dot" /> VERIFIED ENGINEER PASS
+        </span>
+        <span className="cc-serial">SK // 2026</span>
+      </div>
+
+      <div className="cc-photo-wrap">
+        <img src={profileImg} alt="Sasikumar K" className="cc-photo" />
+        <div className="cc-photo-badge mono">
+          <FiMapPin /> Chennai, India · 13.08°N
+        </div>
+      </div>
+
+      <div className="cc-identity">
+        <div className="cc-name-row">
+          <div>
+            <h3>Sasikumar K</h3>
+            <p className="cc-role">
+              <FiBriefcase /> System Engineer @ <strong>TCS</strong>
+            </p>
+          </div>
+          <span className="cc-elo mono">1501 ELO</span>
+        </div>
+
+        <div className="cc-domains">
+          <span className="cc-chip mono">React 19 · FastAPI</span>
+          <span className="cc-chip mono">Java · AWS · IaC</span>
+          <span className="cc-chip mono">AI &amp; IoT Core</span>
+        </div>
+      </div>
     </motion.div>
   );
 }
 
 const ARCH_LAYERS = [
   {
-    id: 'ui',
-    code: 'LAYER 01',
-    title: 'Reactive Spatial Frontend',
-    stack: ['React 19', 'Framer Motion', 'JavaScript ES6+', 'Canvas 2D/3D', 'Responsive CSS'],
+    id: 'silicon',
+    num: '01',
+    title: 'Silicon & Edge ML',
+    sub: 'Hardware Determinism',
+    stack: ['Arduino C++', 'CNN Vision', 'SVM Speech ML', 'Sensors & Relays'],
     detail:
-      'Crafting 60fps interactive interfaces, glassmorphic design systems, custom physics cursors, and zero-latency state architectures.',
+      'Grounded in B.E. Electrical & Electronics Engineering (8.6 CGPA) — wiring sensors, motor actuators, and real-time machine learning models directly to physical hardware.',
+    snippet: 'sensor.read() -> cnn_classify(frame) -> serial.actuate(MOTOR_PIN)',
   },
   {
     id: 'api',
-    code: 'LAYER 02',
-    title: 'High-Throughput APIs & AI',
-    stack: ['FastAPI', 'Spring Boot', 'Django / Flask', 'Gemini 2.5 Flash', 'REST Microservices'],
+    num: '02',
+    title: 'APIs & AI Core',
+    sub: 'High-Throughput Logic',
+    stack: ['FastAPI', 'Python', 'Java', 'Spring Boot', 'Django / Flask', 'Gemini 2.5'],
     detail:
-      'Designing async Python & Java enterprise backends, LLM-orchestrated AI Twin endpoints, and secure authentication pipelines.',
+      'Architecting async REST backends, enterprise Java services, relational banking ledgers, and persona-grounded LLM intelligence endpoints.',
+    snippet: '@app.post("/chat") -> gemini_2_5_flash.generate(SYSTEM_PROMPT, history)',
+  },
+  {
+    id: 'frontend',
+    num: '03',
+    title: 'Creative Interfaces',
+    sub: '60fps Spatial Web',
+    stack: ['React 19', 'Framer Motion', 'JavaScript ES6+', 'SVG & Canvas 2D', 'CSS Architecture'],
+    detail:
+      'Designing editorial, accessible, tactile user interfaces with multi-theme contrast, physics motion, and playable interactive experiences.',
+    snippet: '<NexusProvider theme="quantum" sound="web-audio" codeSplit />',
   },
   {
     id: 'cloud',
-    code: 'LAYER 03',
-    title: 'Cloud, Data & IaC Pipelines',
-    stack: ['Terraform', 'GitHub Actions CI/CD', 'AWS', 'Firebase', 'MySQL & MongoDB'],
+    num: '04',
+    title: 'Cloud & IaC CI/CD',
+    sub: 'Zero-Touch Delivery',
+    stack: ['Terraform', 'GitHub Actions', 'AWS', 'Firebase', 'Vercel', 'MySQL & MongoDB'],
     detail:
-      'Automating multi-environment Dev/Prod deployments, semantic releases, and resilient relational + NoSQL storage layers.',
+      'Provisioning infrastructure declaratively with Terraform and automating PR preview environments + semantic versioned production releases.',
+    snippet: 'gh_actions: lint -> build -> terraform_apply -> deploy(firebase, vercel)',
   },
-  {
-    id: 'iot',
-    code: 'LAYER 04',
-    title: 'Silicon, IoT & Deep Learning',
-    stack: ['Arduino C++', 'CNN Computer Vision', 'SVM Speech ML', 'Sensors & Actuators'],
-    detail:
-      'Rooted in B.E. EEE — bridging machine learning classifiers directly with physical microcontrollers, robotics, and safety systems.',
-  },
+];
+
+const HERO_KPIS = [
+  { val: '600+', lbl: 'LeetCode Solved' },
+  { val: '20+', lbl: 'Shipped Systems' },
+  { val: '35+', lbl: 'GitHub Repos' },
+  { val: '8.6', lbl: 'B.E. EEE CGPA' },
 ];
 
 const TICKER_ITEMS = [
   'SYSTEM ENGINEER @ TCS',
-  '600+ LEETCODE SOLVED',
+  '600+ LEETCODE · 1501 RATING',
   'REACT 19 + FASTAPI',
-  'TERRAFORM IaC + CI/CD',
-  'GEMINI 2.5 AI TWIN',
+  'TERRAFORM IaC + GITHUB ACTIONS',
+  'GEMINI 2.5 VOICE AI TWIN',
   'JAVA & SPRING BOOT',
-  'MYSQL · MONGODB · FIREBASE',
   'CNN DEEP LEARNING & ARDUINO IOT',
-  '35+ GITHUB REPOSITORIES',
   'NPTEL DOMAIN SCHOLAR & STAR',
 ];
 
 const AI_QUICK_PROMPTS = [
-  'Why is Sasikumar a great engineering hire?',
+  'Why should our team hire Sasikumar?',
   'Tell me about your System Engineer role at TCS',
-  'How did you build this AI Twin + CI/CD pipeline?',
-  'What are your proudest projects & LeetCode stats?',
+  'How is your CI/CD + Terraform pipeline designed?',
+  'Walk me through your best projects',
 ];
 
 export default function Home() {
   const navigate = useNavigate();
   const { setTermOpen } = useNexus();
-  const [activeLayer, setActiveLayer] = useState(0);
+  const [activeLayer, setActiveLayer] = useState(2);
   const [aiPrompt, setAiPrompt] = useState('');
 
   const launchAiQuestion = (q) => {
@@ -231,87 +225,74 @@ export default function Home() {
 
   return (
     <PageWrapper>
-      <div className="home-master">
-        {/* Ambient Aurora */}
-        <div className="aurora">
-          <div className="aurora-blob a1" />
-          <div className="aurora-blob a2" />
-          <div className="aurora-blob a3" />
-        </div>
-
-        {/* ══════════════ HERO SECTION ══════════════ */}
+      <div className="home-editorial">
+        {/* ══════════ ACT I: EDITORIAL SPLIT HERO ══════════ */}
         <section className="hero-stage">
-          <div className="home-content">
+          <div className="hero-copy">
             <motion.div
-              className="home-badge mono"
-              initial={{ opacity: 0, x: -25 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.08 }}
-            >
-              <span className="badge-dot" />
-              <span>SYSTEM ENGINEER @ TCS</span>
-              <span className="badge-sep">·</span>
-              <span className="badge-loc">CHENNAI, INDIA</span>
-            </motion.div>
-
-            <motion.div
-              className="home-greeting mono"
-              initial={{ opacity: 0, y: 16 }}
+              className="hero-status-pill mono"
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.16 }}
             >
-              // NEXUS_IDENTITY :: ARCHITECTING DIGITAL REALITIES
+              <span className="status-pulse" />
+              <span>SYSTEM ENGINEER @ TCS</span>
+              <span className="pill-divider">/</span>
+              <span>CHENNAI, INDIA</span>
             </motion.div>
 
             <motion.h1
-              className="home-name"
-              initial={{ opacity: 0, y: 26 }}
+              className="hero-headline"
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.24 }}
+              transition={{ delay: 0.08 }}
             >
-              <span className="home-name-pre">Hi, I&rsquo;m</span>
-              <ScrambleName text="Sasikumar K" />
+              <span className="hero-name">Sasikumar K.</span>
+              <span className="hero-statement">
+                Crafting <em className="serif-italic gradient-text">intelligent software</em> from
+                silicon circuits to cloud scale.
+              </span>
             </motion.h1>
 
             <motion.div
-              className="home-role"
-              initial={{ opacity: 0, y: 18 }}
+              className="hero-terminal-line"
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.36 }}
+              transition={{ delay: 0.16 }}
             >
-              <span className="role-prefix mono">sasikumar@tcs:~$</span>
+              <span className="role-prefix mono">~/nexus $</span>
               <TypeWriter words={ROLES} />
             </motion.div>
 
             <motion.p
-              className="home-desc"
-              initial={{ opacity: 0, y: 18 }}
+              className="hero-bio"
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.46 }}
+              transition={{ delay: 0.22 }}
             >
-              System Engineer at <strong>Tata Consultancy Services</strong> &amp; B.E. EEE graduate (8.6 CGPA) fusing hardware-grade precision with modern full-stack, cloud IaC, AI agents, and <strong>600+ algorithmic solutions</strong>.
+              System Engineer at <strong>Tata Consultancy Services</strong> bridging B.E. EEE
+              hardware discipline with expressive full-stack interfaces, cloud Infrastructure-as-Code,
+              AI agents, and <strong>600+ algorithmic solutions</strong>.
             </motion.p>
 
             <motion.div
-              className="home-actions"
-              initial={{ opacity: 0, y: 18 }}
+              className="hero-cta-cluster"
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.56 }}
+              transition={{ delay: 0.28 }}
             >
               <Link
                 to="/projects"
-                className="btn-primary"
+                className="cta-primary"
                 onClick={() => soundEngine.playClick()}
-                data-cursor="VAULT"
+                data-cursor="WORK"
               >
-                <span className="btn-bg" />
-                <span>Explore Projects</span>
+                <span>Explore Selected Work</span>
                 <FiArrowRight />
               </Link>
 
               <Link
                 to="/speak"
-                className="btn-secondary btn-ai-glow"
+                className="cta-glass cta-ai"
                 onClick={() => soundEngine.playClick()}
                 data-cursor="AI TWIN"
               >
@@ -320,370 +301,296 @@ export default function Home() {
 
               <button
                 type="button"
-                className="btn-secondary"
+                className="cta-glass"
                 onClick={() => {
                   soundEngine.playOpen();
                   setTermOpen(true);
                 }}
-                data-cursor="SHELL"
+                data-cursor="CLI"
               >
                 <FiTerminal /> CLI
               </button>
 
-              <a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noreferrer"
-                className="btn-secondary"
-                data-cursor="PDF"
-              >
+              <a href="/resume.pdf" target="_blank" rel="noreferrer" className="cta-glass">
                 <FiDownload /> Resume
               </a>
             </motion.div>
 
+            {/* 4 Crisp High-Contrast KPI Pillars */}
             <motion.div
-              className="home-socials"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.68 }}
+              className="hero-kpi-bar"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35 }}
             >
-              {[
-                { icon: <FiGithub />, href: PROFILE.github, label: 'GitHub · 35+ Repos' },
-                { icon: <FiLinkedin />, href: PROFILE.linkedin, label: 'LinkedIn · 2K+' },
-                { icon: <SiLeetcode />, href: PROFILE.leetcode, label: 'LeetCode · 600+' },
-              ].map((s) => (
-                <motion.a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="social-pill"
-                  whileHover={{ y: -3, scale: 1.03 }}
-                  whileTap={{ scale: 0.96 }}
-                >
-                  {s.icon} <span>{s.label}</span>
-                </motion.a>
+              {HERO_KPIS.map((k) => (
+                <div key={k.lbl} className="hero-kpi-cell">
+                  <span className="hk-val">{k.val}</span>
+                  <span className="hk-lbl mono">{k.lbl}</span>
+                </div>
               ))}
             </motion.div>
+
+            <div className="hero-social-links">
+              <a href={PROFILE.github} target="_blank" rel="noreferrer" className="social-chip">
+                <FiGithub /> GitHub
+              </a>
+              <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="social-chip">
+                <FiLinkedin /> LinkedIn (2K+)
+              </a>
+              <a href={PROFILE.leetcode} target="_blank" rel="noreferrer" className="social-chip">
+                <SiLeetcode /> LeetCode
+              </a>
+            </div>
           </div>
 
-          {/* RIGHT — 3D Gyroscopic Hologram Core */}
           <motion.div
-            className="home-visual"
-            initial={{ opacity: 0, scale: 0.86 }}
+            className="hero-card-stage"
+            initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.25, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ delay: 0.18, duration: 0.65 }}
           >
-            <HologramTilt>
-              <div className="avatar-scene">
-                <div className="orbit orbit-outer">
-                  <div className="orbit-dot od-1" />
-                </div>
-                <div className="orbit orbit-mid">
-                  <div className="orbit-dot od-2" />
-                </div>
-                <div className="radar-sweep" />
-
-                <div className="holo-portrait-card">
-                  <div className="hex-frame">
-                    <div className="hex-inner">
-                      <img src={profileImg} alt="Sasikumar K" className="avatar-img" />
-                      <div className="avatar-scanlines" />
-                    </div>
-                  </div>
-                  <div className="holo-id-strip mono">
-                    <span className="holo-id-dot" /> ID // SK-NEXUS-01
-                  </div>
-                </div>
-
-                <motion.div
-                  className="tech-badge tb-1"
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                >
-                  <FiBriefcase /> TCS · System Eng
-                </motion.div>
-                <motion.div
-                  className="tech-badge tb-2"
-                  animate={{ y: [0, 8, 0] }}
-                  transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-                >
-                  <SiLeetcode /> 600+ · 1501 Elo
-                </motion.div>
-                <motion.div
-                  className="tech-badge tb-3"
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 4.1, repeat: Infinity, ease: 'easeInOut' }}
-                >
-                  <FiCpu /> AI + IoT Core
-                </motion.div>
-                <motion.div
-                  className="tech-badge tb-4"
-                  animate={{ y: [0, 7, 0] }}
-                  transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-                >
-                  <FiCode /> 35+ Repos
-                </motion.div>
-              </div>
-            </HologramTilt>
+            <CollectorDossierCard />
           </motion.div>
         </section>
 
-        {/* ══════════════ INFINITE KINETIC TECH TICKER ══════════════ */}
+        {/* ══════════ KINETIC MARQUEE ══════════ */}
         <div className="nexus-ticker-wrap" aria-hidden="true">
           <div className="nexus-ticker">
             {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
               <span key={idx} className="ticker-item mono">
-                <span className="ticker-diamond">◆</span> {item}
+                <span className="ticker-diamond">✦</span> {item}
               </span>
             ))}
           </div>
         </div>
 
-        {/* ══════════════ BENTO COMMAND DECK ══════════════ */}
-        <section className="bento-deck">
-          <div className="bento-header">
+        {/* ══════════ ACT II: SILICON-TO-CLOUD INTERACTIVE SCHEMATIC ══════════ */}
+        <section className="home-section">
+          <div className="sec-head-split">
             <div>
               <span className="section-eyebrow">
-                <span className="section-eyebrow-dot" /> COMMAND TELEMETRY
+                <span className="section-eyebrow-dot" /> 01 // FULL-SPECTRUM ARCHITECTURE
               </span>
-              <h2 className="bento-heading">
-                Full-Spectrum <span className="gradient-text">Engineering Matrix</span>
+              <h2 className="sec-display-title">
+                From Physical <em className="serif-italic gradient-text">Silicon</em> to Cloud
+                Pipelines
               </h2>
             </div>
-            <p className="bento-sub mono">
-              Interactive overview · Click any module to drill deeper
+            <p className="sec-head-note">
+              Click any architectural node below to inspect how I design complete systems end-to-end.
             </p>
           </div>
 
-          <div className="bento-grid">
-            {/* TILE 1: Interactive 4-Layer System Architecture */}
-            <div className="bento-card bento-arch">
-              <div className="bc-topline mono">
-                <span>
-                  <FiLayers /> // ARCHITECTURE_STACK
+          <div className="schematic-box nexus-glass">
+            <div className="schematic-nodes">
+              {ARCH_LAYERS.map((layer, idx) => (
+                <button
+                  key={layer.id}
+                  type="button"
+                  className={`sch-node ${activeLayer === idx ? 'active' : ''}`}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setActiveLayer(idx);
+                  }}
+                >
+                  <div className="sch-node-top">
+                    <span className="sch-num mono">{layer.num}</span>
+                    <span className="sch-arrow mono">→</span>
+                  </div>
+                  <strong>{layer.title}</strong>
+                  <span className="sch-sub">{layer.sub}</span>
+                </button>
+              ))}
+            </div>
+
+            <motion.div
+              key={ARCH_LAYERS[activeLayer].id}
+              className="schematic-inspector"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24 }}
+            >
+              <div className="si-main">
+                <span className="mono si-badge">
+                  <FiLayers /> LAYER {ARCH_LAYERS[activeLayer].num} SPECIFICATION
                 </span>
-                <span className="bc-live">SILICON → CLOUD</span>
-              </div>
-              <h3>End-to-End Systems Builder</h3>
-
-              <div className="arch-selector">
-                {ARCH_LAYERS.map((layer, i) => (
-                  <button
-                    key={layer.id}
-                    type="button"
-                    className={`arch-pill ${activeLayer === i ? 'active' : ''}`}
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setActiveLayer(i);
-                    }}
-                  >
-                    <span className="arch-code mono">{layer.code}</span>
-                    <span className="arch-name">{layer.title}</span>
-                  </button>
-                ))}
-              </div>
-
-              <motion.div
-                key={ARCH_LAYERS[activeLayer].id}
-                className="arch-detail-box"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25 }}
-              >
+                <h3>{ARCH_LAYERS[activeLayer].title}</h3>
                 <p>{ARCH_LAYERS[activeLayer].detail}</p>
-                <div className="arch-tags">
-                  {ARCH_LAYERS[activeLayer].stack.map((s) => (
-                    <span key={s} className="tag">
-                      {s}
+                <div className="si-tags">
+                  {ARCH_LAYERS[activeLayer].stack.map((t) => (
+                    <span key={t} className="tag">
+                      {t}
                     </span>
                   ))}
                 </div>
-              </motion.div>
+              </div>
+              <div className="si-code mono">
+                <span className="si-code-lbl">// PIPELINE_FLOW</span>
+                <code>{ARCH_LAYERS[activeLayer].snippet}</code>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ══════════ ACT III: VISUAL FLAGSHIP CASE STUDIES ══════════ */}
+        <section className="home-section">
+          <div className="sec-head-split">
+            <div>
+              <span className="section-eyebrow">
+                <span className="section-eyebrow-dot" /> 02 // CURATED CASE STUDIES
+              </span>
+              <h2 className="sec-display-title">
+                Selected <em className="serif-italic gradient-text">Production</em> Shipments
+              </h2>
             </div>
+            <Link to="/projects" className="sec-view-all mono" onClick={() => soundEngine.playClick()}>
+              View All 20+ Builds &amp; 35+ Repos <FiArrowRight />
+            </Link>
+          </div>
 
-            {/* TILE 2: LeetCode 600+ Radial Analytics */}
-            <div className="bento-card bento-dsa">
-              <div className="bc-topline mono">
-                <span>
-                  <SiLeetcode /> // ALGORITHMIC_CORE
-                </span>
-                <a href={PROFILE.leetcode} target="_blank" rel="noreferrer" className="bc-ext">
-                  Verify <FiExternalLink />
-                </a>
-              </div>
-
-              <div className="dsa-ring-row">
-                <div className="dsa-svg-wrap">
-                  <svg viewBox="0 0 120 120" className="dsa-svg">
-                    <circle cx="60" cy="60" r="50" className="dsa-track" />
-                    <motion.circle
-                      cx="60"
-                      cy="60"
-                      r="50"
-                      className="dsa-progress"
-                      initial={{ strokeDashoffset: 314 }}
-                      whileInView={{ strokeDashoffset: 44 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1.4, ease: 'easeOut' }}
-                    />
-                  </svg>
-                  <div className="dsa-center">
-                    <span className="dsa-big">600+</span>
-                    <span className="dsa-lbl mono">SOLVED</span>
-                  </div>
-                </div>
-
-                <div className="dsa-metrics">
-                  <div className="dsa-metric">
-                    <span className="dm-val">1,501</span>
-                    <span className="dm-key mono">Contest Rating</span>
-                  </div>
-                  <div className="dsa-metric">
-                    <span className="dm-val">481</span>
-                    <span className="dm-key mono">Python3 Solved</span>
-                  </div>
-                  <div className="dsa-metric">
-                    <span className="dm-val">191</span>
-                    <span className="dm-key mono">Java Solved</span>
-                  </div>
-                </div>
-              </div>
-
-              <Link to="/skills" className="bc-footer-link mono" onClick={() => soundEngine.playClick()}>
-                Inspect Full DSA &amp; Skill Radar <FiArrowRight />
-              </Link>
-            </div>
-
-            {/* TILE 3: Career & Academic Pedigree */}
-            <div className="bento-card bento-career">
-              <div className="bc-topline mono">
-                <span>
-                  <FiBriefcase /> // TRAJECTORY
-                </span>
-                <span className="bc-live">ACTIVE</span>
-              </div>
-              <div className="career-mini-timeline">
-                <div className="cmt-item">
-                  <span className="cmt-dot live" />
-                  <div>
-                    <h4>System Engineer — TCS</h4>
-                    <p className="mono">Tata Consultancy Services · Chennai</p>
-                  </div>
-                </div>
-                <div className="cmt-item">
-                  <span className="cmt-dot" />
-                  <div>
-                    <h4>B.E. EEE — 8.6 CGPA</h4>
-                    <p className="mono">Sathyabama Institute (2021–2025)</p>
-                  </div>
-                </div>
-                <div className="cmt-item">
-                  <span className="cmt-dot" />
-                  <div>
-                    <h4>NPTEL Domain Scholar &amp; Star</h4>
-                    <p className="mono">7 CS &amp; Cloud Certifications</p>
-                  </div>
-                </div>
-              </div>
-              <Link to="/education" className="bc-footer-link mono" onClick={() => soundEngine.playClick()}>
-                View Full Career &amp; Credentials <FiArrowRight />
-              </Link>
-            </div>
-
-            {/* TILE 4: Featured Shipments */}
-            <div className="bento-card bento-shipments">
-              <div className="bc-topline mono">
-                <span>
-                  <FiZap /> // FLAGSHIP_BUILDS
-                </span>
-                <span>20+ APPS · 35+ REPOS</span>
-              </div>
-              <div className="mini-proj-list">
-                {DEV_PROJECTS.slice(0, 3).map((p) => (
-                  <div key={p.title} className="mini-proj-row">
-                    <div>
-                      <h4>{p.title}</h4>
-                      <span className="mono">{p.tags.slice(0, 3).join(' · ')}</span>
-                    </div>
+          <div className="home-cases-grid">
+            {DEV_PROJECTS.slice(0, 3).map((p, idx) => (
+              <article key={p.title} className="home-case-card nexus-glass">
+                <ProjectVisual title={p.title} color={p.color} index={idx} live={p.live} type="dev" />
+                <div className="hcc-body">
+                  <div className="hcc-meta-row">
+                    <span className="hcc-role mono">{p.role}</span>
                     {p.live && (
                       <a
                         href={p.live}
                         target="_blank"
                         rel="noreferrer"
-                        className="mini-proj-live mono"
+                        className="hcc-live mono"
                       >
-                        LIVE ↗
+                        ● LIVE ↗
                       </a>
                     )}
                   </div>
-                ))}
-              </div>
-              <Link to="/projects" className="bc-footer-link mono" onClick={() => soundEngine.playClick()}>
-                Open 3D Project X-Ray Vault <FiArrowRight />
-              </Link>
-            </div>
+                  <h3>{p.title}</h3>
+                  <p>{p.desc}</p>
+                  <div className="hcc-tags">
+                    {p.tags.slice(0, 4).map((t) => (
+                      <span key={t} className="tag">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
-            {/* TILE 5: Interactive Arena Teaser */}
-            <div className="bento-card bento-arena">
-              <div className="bc-topline mono">
+        {/* ══════════ ACT IV: DUAL PROOF & INTERACTIVE STUDIO ══════════ */}
+        <section className="home-section">
+          <div className="dual-studio-grid">
+            {/* Left: LeetCode 600+ + Playable Arena */}
+            <div className="studio-dsa-card nexus-glass">
+              <div className="sdc-top mono">
                 <span>
-                  <FiAward /> // INTERACTIVE_ARENA
+                  <SiLeetcode /> // ALGORITHMIC_MASTERY
                 </span>
-                <span className="bc-live">PLAYABLE</span>
+                <a href={PROFILE.leetcode} target="_blank" rel="noreferrer" className="sdc-verify">
+                  @SASIKUMAR-K <FiExternalLink />
+                </a>
               </div>
-              <h3>Think Fast. Play Live.</h3>
-              <p className="arena-p">
-                Challenge Sasikumar&rsquo;s <strong>1,326 Tactics Chess Puzzle</strong> on a real playable board or test your reaction speed in the <strong>Shuttle Smash Reflex Court</strong>.
-              </p>
-              <Link to="/hobbies" className="arena-cta mono" onClick={() => soundEngine.playClick()}>
-                ♟️ Enter Playable Arena 🏸 <FiArrowRight />
-              </Link>
+
+              <div className="sdc-ring-layout">
+                <div className="sdc-gauge">
+                  <svg viewBox="0 0 120 120" className="sdc-svg">
+                    <circle cx="60" cy="60" r="48" className="sdc-track" />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="48"
+                      className="sdc-fill"
+                      strokeDasharray="301.6"
+                      strokeDashoffset="42"
+                    />
+                  </svg>
+                  <div className="sdc-gauge-text">
+                    <strong>600+</strong>
+                    <span className="mono">SOLVED</span>
+                  </div>
+                </div>
+
+                <div className="sdc-stats-list">
+                  <div className="sdc-row">
+                    <strong>1,501</strong>
+                    <span className="mono">Contest Rating</span>
+                  </div>
+                  <div className="sdc-row">
+                    <strong>481</strong>
+                    <span className="mono">Python3 Problems</span>
+                  </div>
+                  <div className="sdc-row">
+                    <strong>191</strong>
+                    <span className="mono">Java Problems</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="sdc-bottom-links">
+                <Link to="/skills" className="sdc-btn mono" onClick={() => soundEngine.playClick()}>
+                  Skill Radar <FiArrowRight />
+                </Link>
+                <Link
+                  to="/hobbies"
+                  className="sdc-btn accent mono"
+                  onClick={() => soundEngine.playClick()}
+                >
+                  <FiZap /> Play Live Chess &amp; Badminton Arena
+                </Link>
+              </div>
             </div>
 
-            {/* TILE 6 (Full Width): Instant AI Twin Launcher */}
-            <div className="bento-card bento-ai-bar">
-              <div className="ai-bar-left">
-                <div className="ai-orb-icon">
+            {/* Right: Instant AI Twin Console */}
+            <div className="studio-ai-card nexus-glass">
+              <div className="sac-head">
+                <div className="sac-orb">
                   <FiCpu />
                 </div>
                 <div>
-                  <span className="mono ai-bar-tag">GEMINI 2.5 FLASH · VOICE &amp; TEXT</span>
-                  <h3>Ask Sasikumar&rsquo;s AI Twin Anything</h3>
+                  <span className="mono sac-eyebrow">GEMINI 2.5 FLASH · VOICE &amp; TEXT</span>
+                  <h3>Interview Sasikumar&rsquo;s AI Twin</h3>
                 </div>
               </div>
 
-              <div className="ai-bar-right">
-                <form
-                  className="ai-quick-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    launchAiQuestion();
-                  }}
-                >
-                  <input
-                    type="text"
-                    placeholder="Ask about my TCS role, projects, LeetCode, or availability..."
-                    value={aiPrompt}
-                    onChange={(e) => setAiPrompt(e.target.value)}
-                  />
-                  <button type="submit" aria-label="Ask AI Twin">
-                    <FiSend /> Ask AI
-                  </button>
-                </form>
+              <p className="sac-lead">
+                Ask any technical, career, or architectural question — jump straight into a live
+                voice-capable conversation grounded in my real work.
+              </p>
 
-                <div className="ai-prompt-chips">
-                  {AI_QUICK_PROMPTS.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      className="ai-mini-chip mono"
-                      onClick={() => launchAiQuestion(q)}
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
+              <form
+                className="sac-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  launchAiQuestion();
+                }}
+              >
+                <input
+                  type="text"
+                  placeholder="Ask about my TCS role, projects, LeetCode, or availability..."
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                />
+                <button type="submit">
+                  <FiSend /> Ask AI
+                </button>
+              </form>
+
+              <div className="sac-chips">
+                {AI_QUICK_PROMPTS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    className="sac-chip"
+                    onClick={() => launchAiQuestion(q)}
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
             </div>
           </div>

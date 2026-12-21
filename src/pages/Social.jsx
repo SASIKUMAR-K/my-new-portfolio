@@ -122,7 +122,7 @@ export default function Social() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          Initiate <span className="gradient-text">Connection</span>
+          Initiate <em className="serif-italic gradient-text">Connection</em>
         </motion.h1>
         <p className="section-lead">
           Building something ambitious, hiring for high-impact engineering, or want to talk systems &amp; chess? Reach out directly — response SLA under 24 hours.
@@ -168,18 +168,20 @@ export default function Social() {
                   <FiMail />
                 </span>
                 <div className="cd-mid">
-                  <p className="cd-label mono">DIRECT EMAIL</p>
+                  <div className="cd-top-line">
+                    <p className="cd-label mono">DIRECT EMAIL</p>
+                    <button
+                      type="button"
+                      className="cd-copy-btn mono"
+                      onClick={() => copyValue('Email', PROFILE.email)}
+                    >
+                      <FiCopy /> Copy
+                    </button>
+                  </div>
                   <a href={`mailto:${PROFILE.email}`} className="cd-value">
                     {PROFILE.email}
                   </a>
                 </div>
-                <button
-                  type="button"
-                  className="cd-copy-btn mono"
-                  onClick={() => copyValue('Email', PROFILE.email)}
-                >
-                  <FiCopy /> Copy
-                </button>
               </div>
 
               <div className="contact-detail-row">
@@ -187,18 +189,20 @@ export default function Social() {
                   <FiPhone />
                 </span>
                 <div className="cd-mid">
-                  <p className="cd-label mono">VOICE / WHATSAPP</p>
+                  <div className="cd-top-line">
+                    <p className="cd-label mono">VOICE / WHATSAPP</p>
+                    <button
+                      type="button"
+                      className="cd-copy-btn mono"
+                      onClick={() => copyValue('Phone', PROFILE.phone)}
+                    >
+                      <FiCopy /> Copy
+                    </button>
+                  </div>
                   <a href={`tel:${PROFILE.phoneRaw}`} className="cd-value">
                     {PROFILE.phone}
                   </a>
                 </div>
-                <button
-                  type="button"
-                  className="cd-copy-btn mono"
-                  onClick={() => copyValue('Phone', PROFILE.phone)}
-                >
-                  <FiCopy /> Copy
-                </button>
               </div>
 
               <div className="contact-detail-row">

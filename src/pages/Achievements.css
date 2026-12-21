@@ -126,9 +126,9 @@
 
 .achievement-desc {
   color: var(--text-secondary);
-  font-size: 0.86rem;
-  line-height: 1.65;
-  margin-bottom: 1.1rem;
+  font-size: 0.93rem;
+  line-height: 1.7;
+  margin-bottom: 1.15rem;
   flex: 1;
 }
 

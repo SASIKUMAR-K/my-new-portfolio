@@ -1,3 +1,13 @@
+.about-pullquote {
+  padding: 1.35rem 1.8rem;
+  border-radius: 18px;
+  border-left: 3px solid var(--accent2);
+  margin-bottom: 2.2rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  line-height: 1.35;
+  color: var(--text);
+}
+
 .about-grid {
   display: grid;
   grid-template-columns: 1fr 1.45fr;
@@ -66,9 +76,9 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 0.9rem 1rem;
+  padding: 0.95rem 1.05rem;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--surface-subtle);
   border: 1px solid var(--border);
 }
 
@@ -170,8 +180,8 @@
 
 .about-panel p {
   color: var(--text-secondary);
-  line-height: 1.82;
-  font-size: 0.96rem;
+  line-height: 1.84;
+  font-size: 1.02rem;
 }
 
 .about-panel strong {
@@ -193,9 +203,9 @@
 }
 
 .dna-card {
-  padding: 1.2rem;
+  padding: 1.25rem;
   border-radius: 15px;
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--surface-subtle);
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -363,7 +373,17 @@
 }
 
 @media (max-width: 960px) {
-  .about-grid {
+  .about-pullquote {
+  padding: 1.35rem 1.8rem;
+  border-radius: 18px;
+  border-left: 3px solid var(--accent2);
+  margin-bottom: 2.2rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.about-grid {
     grid-template-columns: 1fr;
   }
   .dna-grid {

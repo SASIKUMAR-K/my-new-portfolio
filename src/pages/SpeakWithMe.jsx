@@ -260,7 +260,7 @@ export default function SpeakWithMe() {
               <span className="section-eyebrow-dot" /> CHAPTER 10 // NEURAL AI TWIN v3.0
             </span>
             <h1 className="section-title">
-              Converse with <span className="gradient-text">Sasikumar AI</span>
+              Converse with <em className="serif-italic gradient-text">Sasikumar AI</em>
             </h1>
             <p className="speak-desc mono">
               Gemini 2.5 Flash + Resilient Local Core · Text &amp; Voice Enabled

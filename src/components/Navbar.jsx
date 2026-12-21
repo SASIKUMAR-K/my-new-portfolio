@@ -11,6 +11,12 @@ import {
   FiSliders,
   FiDownload,
   FiCpu,
+  FiHome,
+  FiFolder,
+  FiLayers,
+  FiZap,
+  FiSun,
+  FiMoon,
 } from 'react-icons/fi';
 import { CHAPTERS, THEMES } from '../data/portfolioData';
 import { useNexus } from '../context/nexusContext';
@@ -21,29 +27,39 @@ const NAV_ITEMS = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
   { to: '/skills', label: 'Skills' },
-  { to: '/projects', label: 'Projects' },
+  { to: '/projects', label: 'Work' },
   { to: '/education', label: 'Career' },
   { to: '/achievements', label: 'Awards' },
-  { to: '/leadership', label: 'Lead' },
+  { to: '/leadership', label: 'Impact' },
   { to: '/hobbies', label: 'Arena' },
-  { to: '/social', label: 'Connect' },
+  { to: '/social', label: 'Contact' },
   { to: '/speak', label: 'AI Twin', special: true },
+];
+
+const MOBILE_DOCK = [
+  { to: '/', label: 'Home', icon: <FiHome /> },
+  { to: '/projects', label: 'Work', icon: <FiFolder /> },
+  { to: '/skills', label: 'Skills', icon: <FiLayers /> },
+  { to: '/hobbies', label: 'Arena', icon: <FiZap /> },
+  { to: '/speak', label: 'AI Twin', icon: <FiCpu /> },
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { theme, setTheme, cycleTheme, soundEnabled, toggleSound, setCmdOpen, setTermOpen } = useNexus();
+  const { theme, setTheme, cycleTheme, soundEnabled, toggleSound, setCmdOpen, setTermOpen } =
+    useNexus();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
 
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 18);
+    const fn = () => setScrolled(window.scrollY > 16);
     window.addEventListener('scroll', fn, { passive: true });
     return () => window.removeEventListener('scroll', fn);
   }, []);
 
   const currentTheme = THEMES.find((t) => t.id === theme) || THEMES[0];
+  const isDaylight = theme === 'daylight';
 
   return (
     <>
@@ -53,7 +69,7 @@ export default function Navbar() {
         className={`navbar ${scrolled ? 'scrolled' : ''}`}
         initial={{ y: -70, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
         {/* Brand Identity */}
         <NavLink
@@ -65,18 +81,18 @@ export default function Navbar() {
           }}
           data-cursor="HOME"
         >
-          <span className="logo-monogram syne-font">SK</span>
+          <span className="logo-monogram">SK</span>
           <div className="logo-meta">
-            <span className="logo-text mono">
-              sasikumar<span className="logo-accent">.nexus</span>
+            <span className="logo-text">
+              Sasikumar<span className="logo-accent">.K</span>
             </span>
             <span className="logo-sub mono">
-              <span className="logo-live-dot" /> TCS · SYS ENG
+              <span className="logo-live-dot" /> TCS · SYS ENGINEER
             </span>
           </div>
         </NavLink>
 
-        {/* Floating Glass Dock */}
+        {/* Desktop Floating Glass Dock */}
         <nav className="nav-dock" aria-label="Primary Navigation">
           <ul className="nav-links">
             {NAV_ITEMS.map(({ to, label, special }) => (
@@ -111,7 +127,7 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        {/* Right HUD Controls */}
+        {/* Right HUD Controls — Clean & Never Clipped on Mobile */}
         <div className="hud-controls">
           <button
             type="button"
@@ -129,7 +145,7 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="hud-btn"
+            className="hud-btn hud-desktop-only"
             onClick={() => {
               soundEngine.playOpen();
               setTermOpen(true);
@@ -147,17 +163,12 @@ export default function Navbar() {
             title={`Theme: ${currentTheme.name} (Click to switch)`}
             data-cursor="THEME"
           >
-            <span
-              className="theme-orb"
-              style={{
-                background: `linear-gradient(135deg, ${currentTheme.primary}, ${currentTheme.secondary})`,
-              }}
-            />
+            {isDaylight ? <FiSun /> : <FiMoon />}
           </button>
 
           <button
             type="button"
-            className={`hud-btn ${soundEnabled ? 'is-on' : ''}`}
+            className={`hud-btn hud-desktop-only ${soundEnabled ? 'is-on' : ''}`}
             onClick={toggleSound}
             title={soundEnabled ? 'Mute UI Soundscape' : 'Enable UI Soundscape'}
             data-cursor="AUDIO"
@@ -172,36 +183,44 @@ export default function Navbar() {
               soundEngine.playClick();
               setOpen((o) => !o);
             }}
-            aria-label="Toggle Menu"
+            aria-label="Toggle All Chapters Menu"
           >
-            <AnimatePresence mode="wait">
-              {open ? (
-                <motion.span
-                  key="x"
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  <FiX />
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="m"
-                  initial={{ rotate: 90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  <FiMenu />
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {open ? <FiX /> : <FiMenu />}
           </button>
         </div>
       </motion.header>
 
-      {/* Mobile Cyber Drawer */}
+      {/* Mobile Floating Bottom App Dock */}
+      <nav className="mobile-bottom-dock" aria-label="Mobile Quick Dock">
+        {MOBILE_DOCK.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === '/'}
+            onClick={() => {
+              soundEngine.playClick();
+              setOpen(false);
+            }}
+            className={({ isActive }) => `mbd-item ${isActive ? 'active' : ''}`}
+          >
+            <span className="mbd-icon">{item.icon}</span>
+            <span className="mbd-lbl">{item.label}</span>
+          </NavLink>
+        ))}
+        <button
+          type="button"
+          className={`mbd-item ${open ? 'active' : ''}`}
+          onClick={() => {
+            soundEngine.playClick();
+            setOpen((o) => !o);
+          }}
+        >
+          <span className="mbd-icon">{open ? <FiX /> : <FiMenu />}</span>
+          <span className="mbd-lbl">Chapters</span>
+        </button>
+      </nav>
+
+      {/* All-Chapters Drawer */}
       <AnimatePresence>
         {open && (
           <>
@@ -220,8 +239,8 @@ export default function Navbar() {
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
             >
               <div className="mob-top">
-                <span className="logo-text mono">
-                  sasikumar<span className="logo-accent">.nexus</span>
+                <span className="logo-text">
+                  Sasikumar<span className="logo-accent">.K</span>
                 </span>
                 <button type="button" className="mob-close" onClick={() => setOpen(false)}>
                   <FiX />
@@ -237,7 +256,7 @@ export default function Navbar() {
                     setCmdOpen(true);
                   }}
                 >
-                  <FiCommand /> Command
+                  <FiCommand /> Search
                 </button>
                 <button
                   type="button"
@@ -247,13 +266,16 @@ export default function Navbar() {
                     setTermOpen(true);
                   }}
                 >
-                  <FiTerminal /> Terminal
+                  <FiTerminal /> CLI Shell
+                </button>
+                <button type="button" className="mob-util-btn mono" onClick={toggleSound}>
+                  {soundEnabled ? <FiVolume2 /> : <FiVolumeX />} {soundEnabled ? 'Sound On' : 'Muted'}
                 </button>
               </div>
 
               <div className="mob-themes">
                 <span className="mob-theme-label mono">
-                  <FiSliders /> REALITY MODE
+                  <FiSliders /> VISUAL THEME (DARK &amp; LIGHT)
                 </span>
                 <div className="mob-theme-dots">
                   {THEMES.map((t) => (
@@ -265,43 +287,39 @@ export default function Navbar() {
                     >
                       <span
                         className="theme-orb"
-                        style={{ background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})` }}
+                        style={{
+                          background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})`,
+                        }}
                       />
-                      <span>{t.name.split(' ')[0]}</span>
+                      <span>{t.name}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
               <nav className="mob-nav">
-                {CHAPTERS.map((ch, i) => (
-                  <motion.div
+                {CHAPTERS.map((ch) => (
+                  <NavLink
                     key={ch.to}
-                    initial={{ opacity: 0, x: 24 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.03 }}
+                    to={ch.to}
+                    end={ch.to === '/'}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setOpen(false);
+                    }}
+                    className={({ isActive }) => (isActive ? 'mob-link active' : 'mob-link')}
                   >
-                    <NavLink
-                      to={ch.to}
-                      end={ch.to === '/'}
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setOpen(false);
-                      }}
-                      className={({ isActive }) => (isActive ? 'mob-link active' : 'mob-link')}
-                    >
-                      <span className="mob-num mono">{ch.short}</span>
-                      <div className="mob-link-info">
-                        <span className="mob-link-title">{ch.label}</span>
-                        <span className="mob-link-sub mono">{ch.subtitle}</span>
-                      </div>
-                    </NavLink>
-                  </motion.div>
+                    <span className="mob-num mono">{ch.short}</span>
+                    <div className="mob-link-info">
+                      <span className="mob-link-title">{ch.label}</span>
+                      <span className="mob-link-sub mono">{ch.subtitle}</span>
+                    </div>
+                  </NavLink>
                 ))}
               </nav>
 
               <a href="/resume.pdf" target="_blank" rel="noreferrer" className="mob-resume">
-                <FiDownload /> Download Resume
+                <FiDownload /> Download Resume PDF
               </a>
             </motion.aside>
           </>

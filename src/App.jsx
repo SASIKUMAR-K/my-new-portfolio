@@ -9,7 +9,6 @@ import Navbar from './components/Navbar';
 import CommandPalette from './components/CommandPalette';
 import TerminalDrawer from './components/TerminalDrawer';
 import Home from './pages/Home';
-import './App.css';
 
 const About = lazy(() => import('./pages/About'));
 const Skills = lazy(() => import('./pages/Skills'));

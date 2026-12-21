@@ -92,7 +92,8 @@
 .contact-detail-row {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .cd-icon {
@@ -113,18 +114,26 @@
   min-width: 0;
 }
 
+.cd-top-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
 .cd-label {
   font-size: 0.64rem;
   color: var(--muted);
   letter-spacing: 1.3px;
-  margin-bottom: 2px;
 }
 
 .cd-value {
   font-size: 0.86rem;
+  font-weight: 600;
   color: var(--text);
   text-decoration: none;
-  word-break: break-all;
+  display: block;
 }
 
 .cd-coords {
@@ -223,12 +232,12 @@
 .form-group input,
 .form-group textarea {
   width: 100%;
-  background: rgba(5, 6, 14, 0.75);
+  background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-radius: 11px;
-  padding: 11px 14px;
+  padding: 12px 14px;
   color: var(--text);
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   font-family: inherit;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
   resize: vertical;

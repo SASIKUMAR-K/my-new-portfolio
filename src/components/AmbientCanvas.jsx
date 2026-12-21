@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react';
 import { useNexus } from '../context/nexusContext';
 
 const PALETTES = {
-  quantum: { a: '139, 92, 246', b: '6, 182, 212' },
+  quantum: { a: '139, 92, 246', b: '34, 211, 238' },
+  daylight: { a: '99, 102, 241', b: '8, 145, 178' },
   emerald: { a: '16, 185, 129', b: '34, 211, 238' },
-  solar: { a: '245, 158, 11', b: '244, 63, 94' },
-  supernova: { a: '59, 130, 246', b: '34, 211, 238' },
+  solar: { a: '245, 158, 11', b: '251, 113, 133' },
 };
 
 export default function AmbientCanvas() {

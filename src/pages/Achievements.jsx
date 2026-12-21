@@ -115,7 +115,7 @@ export default function Achievements() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          Honors &amp; <span className="gradient-text">Milestones</span>
+          Honors &amp; <em className="serif-italic gradient-text">Milestones</em>
         </motion.h1>
         <p className="section-lead">
           Recognition across algorithmic problem-solving, national IIT/NPTEL scholarship, and grassroots social impact.

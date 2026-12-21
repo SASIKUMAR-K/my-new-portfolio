@@ -388,7 +388,7 @@ export default function Hobbies() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          Beyond the Terminal — <span className="gradient-text">Play Live</span>
+          Beyond the Terminal — <em className="serif-italic gradient-text">Play Live</em>
         </motion.h1>
         <p className="section-lead">
           Don&rsquo;t just read about my hobbies — solve a real Mate-in-2 Chess Tactics puzzle or test your reaction speed on the Badminton Reflex Court.

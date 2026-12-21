@@ -83,11 +83,17 @@ export default function About() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          Architect Behind <span className="gradient-text">The Code</span>
+          Architect Behind <em className="serif-italic gradient-text">The Code</em>
         </motion.h1>
         <p className="section-lead">
           From Electrical &amp; Electronics circuits to enterprise cloud software at TCS — an engineer driven by curiosity, precision, and real-world impact.
         </p>
+
+        <blockquote className="about-pullquote nexus-glass">
+          <span className="serif-italic">
+            &ldquo;Great software bridges deterministic hardware precision with human-centered beauty.&rdquo;
+          </span>
+        </blockquote>
 
         <div className="about-grid">
           {/* LEFT DOSSIER CARD */}

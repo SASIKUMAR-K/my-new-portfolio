@@ -13,13 +13,11 @@
 .cmd-modal {
   width: 100%;
   max-width: 620px;
-  background: rgba(11, 13, 25, 0.95);
+  background: var(--bg2);
   border: 1px solid var(--border-strong);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow:
-    0 28px 80px rgba(0, 0, 0, 0.7),
-    0 0 50px rgba(var(--accent-rgb), 0.2);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   max-height: 76vh;

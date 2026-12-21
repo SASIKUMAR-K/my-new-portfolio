@@ -13,6 +13,7 @@ import {
   FiFolder,
 } from 'react-icons/fi';
 import PageWrapper from '../components/PageWrapper';
+import ProjectVisual from '../components/ProjectVisual';
 import { DEV_PROJECTS, CORE_PROJECTS, VAULT_REPOS, PROFILE } from '../data/portfolioData';
 import { soundEngine } from '../utils/soundEngine';
 import './Projects.css';
@@ -40,8 +41,8 @@ function ProjectCard({ p, i, type, onSelect }) {
       data-cursor="X-RAY"
     >
       <div className="proj-spotlight" />
+      <ProjectVisual title={p.title} color={p.color} index={i} live={p.live} type={type} />
       <div className="proj-card-top">
-        <div className="proj-card-accent" style={{ background: p.color }} />
         <div className="proj-header-row">
           <div
             className="proj-icon-wrap"
@@ -119,7 +120,7 @@ export default function Projects() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          Engineered <span className="gradient-text">Shipments</span>
+          Engineered <em className="serif-italic gradient-text">Shipments</em>
         </motion.h1>
         <p className="section-lead">
           20+ production web systems, multi-cloud CI/CD pipelines, CNN vision models, and embedded IoT machines — click any card for its full Architecture X-Ray.

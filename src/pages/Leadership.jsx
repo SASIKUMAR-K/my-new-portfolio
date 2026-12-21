@@ -254,7 +254,7 @@ export default function Leadership() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          Leading, Building &amp; <span className="gradient-text">Giving Back</span>
+          Leading, Building &amp; <em className="serif-italic gradient-text">Giving Back</em>
         </motion.h1>
         <p className="section-lead">
           From participant to Vice President, ACM Technical Co-Lead, and 4+ years transforming lives through Maatram Foundation.

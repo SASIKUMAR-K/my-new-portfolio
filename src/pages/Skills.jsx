@@ -200,7 +200,7 @@ export default function Skills() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          Neural <span className="gradient-text">Tech Arsenal</span>
+          Neural <em className="serif-italic gradient-text">Tech Arsenal</em>
         </motion.h1>
         <p className="section-lead">
           Backed by real deployments, CI/CD automation, hardware prototypes, and 600+ verified algorithmic solutions.
