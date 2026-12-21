@@ -1,182 +1,236 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiCalendar, FiGlobe, FiInstagram, FiDownload, FiChevronDown, FiHeart, FiArrowRight } from 'react-icons/fi';
+import {
+  FiCalendar,
+  FiGlobe,
+  FiInstagram,
+  FiDownload,
+  FiChevronDown,
+  FiHeart,
+  FiArrowRight,
+} from 'react-icons/fi';
 import PageWrapper from '../components/PageWrapper';
+import { soundEngine } from '../utils/soundEngine';
 import './Leadership.css';
 
-const roles = [
+const ROLES = [
   {
     id: 1,
     emoji: '🔬',
     title: 'Vice President & Technical Lead',
-    org: 'Science Club — SIST',
+    org: 'Science Club — Sathyabama (SIST)',
     period: 'Feb 2023 – Aug 2024',
-    color: '#7c3aed',
-    tags: ['Technical Lead', 'Vice President'],
-    desc: 'Led the technical wing of the Science Club and later served as Vice President. Transformed the club by introducing technical initiatives that no other club had done before.',
+    color: '#8b5cf6',
+    tags: ['Vice President', 'Technical Lead'],
+    desc: 'Led the technical wing of the Science Club and elevated to Vice President — introducing digital-first initiatives that set a new benchmark across university clubs.',
     highlights: [
-      'Built the first-ever club website in the college',
-      'Designed a brand new logo for the Science Club',
-      'Conducted "School on Wheels" — teaching science to school students',
-      'Organized multiple tech & science events as Vice President',
+      'Engineered and deployed the first-ever club website in the college',
+      'Designed the official visual identity & brand logo for the Science Club',
+      'Spearheaded "School on Wheels" — hands-on science outreach for school students',
+      'Directed multiple campus-wide technical & scientific symposium events',
     ],
     links: [
-      { label: 'Instagram', icon: <FiInstagram />, href: 'https://www.instagram.com/science_club_sist/' },
-      { label: 'Website', icon: <FiGlobe />, href: 'https://sistscienceclub.web.app/' },
+      { label: 'Live Club Website', icon: <FiGlobe />, href: 'https://sistscienceclub.web.app/' },
+      { label: 'Club Instagram', icon: <FiInstagram />, href: 'https://www.instagram.com/science_club_sist/' },
     ],
   },
   {
     id: 2,
-    emoji: '🌱',
-    title: 'EEE Coordinator',
-    org: 'CDC Club — SIST',
-    period: 'June 2023 – May 2024',
-    color: '#10b981',
-    tags: ['EEE Dept. Coordinator'],
-    desc: 'Represented the EEE department in the Community Development Club, focused on social impact and student empowerment.',
-    highlights: [
-      'Conducted "Fearless Echoes" — an event to overcome stage fear',
-      'Personally overcame stage fear through this initiative',
-      'Supported multiple club events across the year',
-    ],
-    links: [
-      { label: 'Instagram', icon: <FiInstagram />, href: 'https://www.instagram.com/cdc_sist2025/' },
-      { label: 'Position Post', icon: <FiInstagram />, href: 'https://www.instagram.com/p/CuCQld8yNgC/?img_index=8' },
-    ],
-  },
-  {
-    id: 3,
     emoji: '💻',
     title: 'Technical Co-Lead',
     org: 'ACM Student Chapter — Sathyabama',
     period: 'Jan 2024 – Dec 2024',
     color: '#06b6d4',
-    tags: ['Technical Co-Lead'],
-    desc: "ACM is the world's largest computing society. As Technical Co-Lead, I drove the technical vision and led major events including the annual symposium.",
+    tags: ['ACM Technical Co-Lead'],
+    desc: 'Drove the technical roadmap for the university chapter of ACM — the world’s largest scientific and educational computing society.',
     highlights: [
-      'Built the official Horizon 2024 symposium website',
-      'Conducted "Code Rush" — a competitive coding event',
-      'Led the technical team for all chapter activities',
+      'Architected & shipped the official Horizon 2024 Symposium platform',
+      'Organized and directed "Code Rush" competitive programming tournament',
+      'Mentored chapter developers across web and algorithmic events',
     ],
     links: [
+      { label: 'Horizon 2024 Live', icon: <FiGlobe />, href: 'https://horizon2024.web.app/' },
       { label: 'ACM Instagram', icon: <FiInstagram />, href: 'https://www.instagram.com/acmsathyabama/' },
-      { label: 'Position Post', icon: <FiInstagram />, href: 'https://www.instagram.com/p/C2R3hR2v5fe/?img_index=3' },
-      { label: 'Horizon 2024', icon: <FiGlobe />, href: 'https://horizon2024.web.app/' },
+      { label: 'Announcement Post', icon: <FiInstagram />, href: 'https://www.instagram.com/p/C2R3hR2v5fe/?img_index=3' },
     ],
   },
-];
-
-const volunteering = [
   {
-    id: 'v1', icon: '🌟', title: 'Main SPOC — Sathyabama', org: 'Maatram Foundation',
-    period: '2022 – 2025', color: '#f59e0b',
-    desc: 'Served as the Main Student Point of Contact — the bridge between students and Maatram Foundation.',
-    highlights: ['Managed SPOCs for all 4 year batches', 'Coordinated communication between foundation and students'],
-    link: null,
-  },
-  {
-    id: 'v2', icon: '🏠', title: 'Physical Verification Volunteer', org: 'Maatram Foundation',
-    period: '2023, 2024, 2025', color: '#f59e0b',
-    desc: 'Visited homes of scholarship applicants to verify background and living conditions.',
-    highlights: ['Home visits for student eligibility verification', 'Participated across 3 consecutive years'],
-    link: null,
-  },
-  {
-    id: 'v3', icon: '🎤', title: 'Admission Volunteer', org: 'Maatram Foundation',
-    period: '2023 – 2025', color: '#f59e0b',
-    desc: 'Worked in the technical team during the admission process.',
-    highlights: [],
-    link: null,
-  },
-  {
-    id: 'v4', icon: '📚', title: 'Karpoom Karpipoom — Core Team', org: 'Maatram Foundation',
-    period: '2022 – Present', color: '#a78bfa',
-    desc: 'Free tuition initiative for 12th-grade students. Started as a Physics tutor and grew into the Core Team.',
+    id: 3,
+    emoji: '🌱',
+    title: 'EEE Department Coordinator',
+    org: 'Community Development Club (CDC) — SIST',
+    period: 'Jun 2023 – May 2024',
+    color: '#10b981',
+    tags: ['Department Coordinator'],
+    desc: 'Represented the EEE department in the Community Development Club, championing student confidence, public speaking, and social outreach.',
     highlights: [
-      'Taught Physics to underprivileged 12th-grade students',
-      'Promoted to Executive Core Team',
-      'Automated the entire admission process in 2025',
-      'Building a dedicated website (launching soon)',
+      'Conceptualized & hosted "Fearless Echoes" — empowering students to conquer stage fear',
+      'Transformed personal public-speaking confidence by leading from the stage',
+      'Coordinated cross-departmental student engagement campaigns',
     ],
-    link: { label: 'Website coming soon', href: null },
-  },
-  {
-    id: 'v5', icon: '🏫', title: 'School Visit — Career Guidance', org: 'Maatram Foundation',
-    period: '2023 – 2025', color: '#f59e0b',
-    desc: 'Visited schools to deliver career guidance sessions for students.',
-    highlights: ['Career awareness sessions at multiple schools', 'Guided students on engineering opportunities'],
-    link: null,
-  },
-  {
-    id: 'v6', icon: '💡', title: 'Technical Tutor', org: 'Maatram Foundation',
-    period: '2023 – Present', color: '#06b6d4',
-    desc: 'Mentored students in programming and engineering concepts.',
-    highlights: ['Tutored in programming fundamentals', 'Helped students prepare for technical interviews'],
-    link: null,
+    links: [
+      { label: 'CDC Instagram', icon: <FiInstagram />, href: 'https://www.instagram.com/cdc_sist2025/' },
+      { label: 'Position Post', icon: <FiInstagram />, href: 'https://www.instagram.com/p/CuCQld8yNgC/?img_index=8' },
+    ],
   },
 ];
 
-const journey = [
-  { year: '2021', label: 'Joined SIST', text: 'Started as a participant in department events', color: '#7c3aed' },
-  { year: '2022', label: 'First Step Up', text: 'Joined Maatram Foundation as SPOC', color: '#06b6d4' },
-  { year: '2023', label: 'Organizer', text: 'Science Club, CDC & active Maatram volunteering', color: '#10b981' },
-  { year: '2024', label: 'Leader', text: 'VP (Science Club) + Technical Co-Lead (ACM)', color: '#f59e0b' },
+const VOLUNTEERING = [
+  {
+    id: 'v4',
+    icon: '📚',
+    title: 'Karpoom Karpipoom — Executive Core Team',
+    org: 'Maatram Foundation',
+    period: '2022 – Present',
+    color: '#a78bfa',
+    desc: 'Free higher-secondary tuition initiative for underprivileged 12th-grade students. Began as a Physics tutor and rose into the Executive Core Team.',
+    highlights: [
+      'Taught 12th-grade Physics to deserving students',
+      'Automated the entire student admission workflow in 2025',
+      'Spearheading dedicated digital portal architecture',
+    ],
+  },
+  {
+    id: 'v1',
+    icon: '🌟',
+    title: 'Main University SPOC — Sathyabama',
+    org: 'Maatram Foundation',
+    period: '2022 – 2025',
+    color: '#f59e0b',
+    desc: 'Primary Student Point of Contact bridging Sathyabama scholars with Maatram Foundation leadership.',
+    highlights: [
+      'Coordinated batch SPOCs across all 4 academic years',
+      'Streamlined scholar communication and readiness programs',
+    ],
+  },
+  {
+    id: 'v2',
+    icon: '🏠',
+    title: 'Physical Verification Volunteer',
+    org: 'Maatram Foundation',
+    period: '2023 · 2024 · 2025',
+    color: '#f59e0b',
+    desc: 'Conducted in-person household visits across 3 consecutive admission cycles to ensure scholarships reached genuinely deserving families.',
+    highlights: ['On-ground home visits & background verification across 3 years'],
+  },
+  {
+    id: 'v6',
+    icon: '💡',
+    title: 'Technical & Programming Mentor',
+    org: 'Maatram Foundation',
+    period: '2023 – Present',
+    color: '#06b6d4',
+    desc: 'Mentoring foundation scholars in programming fundamentals, DSA, and technical interview readiness.',
+    highlights: ['Guided students in coding & placement preparation'],
+  },
+  {
+    id: 'v5',
+    icon: '🏫',
+    title: 'School Career Guidance Speaker',
+    org: 'Maatram Foundation',
+    period: '2023 – 2025',
+    color: '#10b981',
+    desc: 'Visited schools to inspire students with higher-education awareness and engineering career pathways.',
+    highlights: ['Delivered interactive career awareness sessions across schools'],
+  },
+  {
+    id: 'v3',
+    icon: '🎤',
+    title: 'Admissions Technical Operations',
+    org: 'Maatram Foundation',
+    period: '2023 – 2025',
+    color: '#38bdf8',
+    desc: 'Managed digital operations during annual scholarship admission drives.',
+    highlights: ['Technical operations & applicant tracking'],
+  },
 ];
 
-function RoleCard({ role, index }) {
-  const [open, setOpen] = useState(false);
+const JOURNEY = [
+  { year: '2021', label: 'Explorer', text: 'Entered SIST EEE — active participant in technical events', color: '#8b5cf6' },
+  { year: '2022', label: 'Connector', text: 'Appointed Maatram Foundation SPOC & Physics Tutor', color: '#06b6d4' },
+  { year: '2023', label: 'Builder', text: 'Built 1st club site at SIST · CDC Coordinator · Science Club Tech Lead', color: '#10b981' },
+  { year: '2024', label: 'Executive', text: 'Science Club Vice President + ACM Technical Co-Lead (Horizon 24)', color: '#f59e0b' },
+  { year: '2025+', label: 'Impact Scale', text: 'Automated Maatram Admissions · ILAM Thalir Award · TCS System Engineer', color: '#ec4899' },
+];
+
+function RoleCard({ role, defaultOpen }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
-    <motion.div
-      className="lc-card"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.12 }}
-      style={{ '--lc': role.color }}
-    >
+    <div className="lc-card nexus-glass" style={{ '--lc': role.color }}>
       <div className="lc-stripe" style={{ background: role.color }} />
-
-      <div className="lc-top" onClick={() => setOpen(!open)}>
-        <div className="lc-icon" style={{ background: role.color + '18', border: `1px solid ${role.color}33` }}>
+      <button
+        type="button"
+        className="lc-top"
+        onClick={() => {
+          soundEngine.playClick();
+          setOpen((o) => !o);
+        }}
+      >
+        <div
+          className="lc-icon"
+          style={{ background: `${role.color}18`, border: `1px solid ${role.color}40` }}
+        >
           {role.emoji}
         </div>
-
         <div className="lc-main">
           <div className="lc-tags">
-            {role.tags.map((t, i) => (
-              <span key={i} className="lc-tag mono" style={{ color: role.color, borderColor: role.color + '44', background: role.color + '12' }}>{t}</span>
+            {role.tags.map((t) => (
+              <span
+                key={t}
+                className="lc-tag mono"
+                style={{
+                  color: role.color,
+                  borderColor: `${role.color}44`,
+                  background: `${role.color}14`,
+                }}
+              >
+                {t}
+              </span>
             ))}
           </div>
           <h3 className="lc-title">{role.title}</h3>
           <p className="lc-org">{role.org}</p>
-          <span className="lc-period mono"><FiCalendar /> {role.period}</span>
+          <span className="lc-period mono">
+            <FiCalendar /> {role.period}
+          </span>
         </div>
-
-        <motion.div className="lc-chevron" animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25 }}>
+        <motion.div
+          className="lc-chevron"
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.25 }}
+        >
           <FiChevronDown />
         </motion.div>
-      </div>
+      </button>
 
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {open && (
           <motion.div
             className="lc-body"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.28 }}
           >
             <p className="lc-desc">{role.desc}</p>
             <ul className="lc-list">
-              {role.highlights.map((h, i) => (
-                <motion.li key={i} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}>
-                  <FiArrowRight style={{ color: role.color, flexShrink: 0, marginTop: 2 }} />
+              {role.highlights.map((h) => (
+                <li key={h}>
+                  <FiArrowRight style={{ color: role.color, flexShrink: 0, marginTop: 3 }} />
                   <span>{h}</span>
-                </motion.li>
+                </li>
               ))}
             </ul>
             <div className="lc-links">
-              {role.links.map((l, i) => (
-                <a key={i} href={l.href} target="_blank" rel="noreferrer" className="lc-link" style={{ color: role.color, borderColor: role.color + '44' }}>
+              {role.links.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="lc-link mono"
+                  style={{ color: role.color, borderColor: `${role.color}55` }}
+                >
                   {l.icon} {l.label}
                 </a>
               ))}
@@ -184,52 +238,7 @@ function RoleCard({ role, index }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
-  );
-}
-
-function VolCard({ v, index }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <motion.div
-      className="vc-card"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.08 }}
-    >
-      <div className="vc-stripe" style={{ background: v.color }} />
-      <div className="vc-top" onClick={() => setOpen(!open)}>
-        <div className="vc-icon" style={{ background: v.color + '15', border: `1px solid ${v.color}30` }}>{v.icon}</div>
-        <div className="vc-info">
-          <h4 className="vc-title">{v.title}</h4>
-          <p className="vc-org" style={{ color: v.color }}>{v.org}</p>
-          <span className="vc-period mono"><FiCalendar /> {v.period}</span>
-        </div>
-        <motion.div className="lc-chevron" animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25 }}>
-          <FiChevronDown />
-        </motion.div>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div className="lc-body" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28 }}>
-            {v.desc && <p className="lc-desc">{v.desc}</p>}
-            {v.highlights.length > 0 && (
-              <ul className="lc-list">
-                {v.highlights.map((h, i) => (
-                  <motion.li key={i} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
-                    <FiArrowRight style={{ color: v.color, flexShrink: 0, marginTop: 2 }} />
-                    <span>{h}</span>
-                  </motion.li>
-                ))}
-              </ul>
-            )}
-            {v.link && !v.link.href && (
-              <span className="vc-soon">🔗 {v.link.label}</span>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
 
@@ -237,82 +246,122 @@ export default function Leadership() {
   return (
     <PageWrapper>
       <div className="section-wrapper">
-        <motion.p className="section-subtitle" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>// leadership_roles()</motion.p>
-        <motion.h1 className="section-title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          Leadership & <span className="gradient-text">Activities</span>
+        <span className="section-eyebrow">
+          <span className="section-eyebrow-dot" /> CHAPTER 07 // LEADERSHIP &amp; SOCIAL IMPACT
+        </span>
+        <motion.h1
+          className="section-title"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          Leading, Building &amp; <span className="gradient-text">Giving Back</span>
         </motion.h1>
-        <motion.p className="leadership-intro" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          From participant to leader — my college journey shaped me into someone who builds, organizes, and inspires.
-        </motion.p>
+        <p className="section-lead">
+          From participant to Vice President, ACM Technical Co-Lead, and 4+ years transforming lives through Maatram Foundation.
+        </p>
+
+        {/* Impact KPI Strip */}
+        <div className="lead-kpi-strip">
+          {[
+            { val: '03', lbl: 'Executive Club Titles' },
+            { val: '1st', lbl: 'Club Website @ SIST' },
+            { val: '4+ Yrs', lbl: 'Maatram Volunteering' },
+            { val: '2025', lbl: 'Admissions Automated' },
+          ].map((k) => (
+            <div key={k.lbl} className="lead-kpi nexus-glass">
+              <span className="lk-val gradient-text">{k.val}</span>
+              <span className="lk-lbl mono">{k.lbl}</span>
+            </div>
+          ))}
+        </div>
 
         {/* Club Roles */}
         <div className="lc-list-wrap">
-          {roles.map((r, i) => <RoleCard key={r.id} role={r} index={i} />)}
+          {ROLES.map((r, i) => (
+            <RoleCard key={r.id} role={r} defaultOpen={i === 0} />
+          ))}
         </div>
 
-        {/* Journey */}
-        <motion.div className="journey-section" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-          <h2 className="section-sub-title">College Journey <span className="gradient-text">Timeline</span></h2>
-          <div className="journey-wrap">
-            {journey.map((j, i) => (
-              <motion.div key={i} className="journey-item" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 + i * 0.1 }}>
-                <div className="journey-left">
-                  <div className="journey-dot" style={{ background: j.color, boxShadow: `0 0 8px ${j.color}88` }} />
-                  {i < journey.length - 1 && <div className="journey-line" />}
-                </div>
-                <div className="journey-content">
-                  <div className="journey-year-row">
-                    <span className="journey-year mono" style={{ color: j.color }}>{j.year}</span>
-                    <span className="journey-label">{j.label}</span>
-                  </div>
-                  <p className="journey-text">{j.text}</p>
-                </div>
-              </motion.div>
+        {/* Evolution Arc */}
+        <section className="journey-section">
+          <h2 className="section-sub-title">
+            Leadership <span className="gradient-text">Evolution Arc</span>
+          </h2>
+          <div className="journey-cards-row">
+            {JOURNEY.map((j) => (
+              <div key={j.year} className="journey-step-card nexus-glass">
+                <span className="jsc-year mono" style={{ color: j.color }}>
+                  {j.year}
+                </span>
+                <h4>{j.label}</h4>
+                <p>{j.text}</p>
+              </div>
             ))}
           </div>
-        </motion.div>
+        </section>
 
-        {/* Volunteering */}
-        <motion.div className="vol-section" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
+        {/* Maatram Foundation Volunteering */}
+        <section className="vol-section">
           <div className="vol-header-row">
             <div className="vol-title-wrap">
               <FiHeart className="vol-heart" />
               <div>
-                <h2 className="section-sub-title" style={{ marginBottom: 2 }}>Volunteering</h2>
-                <p className="vol-subtitle mono">// giving_back()</p>
+                <h2 className="section-sub-title" style={{ marginBottom: 2 }}>
+                  Maatram Foundation Ecosystem
+                </h2>
+                <p className="vol-subtitle mono">// EMPOWERING_UNDERPRIVILEGED_SCHOLARS</p>
               </div>
             </div>
-            <span className="maatram-badge"><span className="maatram-dot" /> Maatram Foundation · 2022–Present</span>
+            <a
+              href="https://www.maatramfoundation.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="maatram-badge"
+            >
+              <span className="maatram-dot" /> maatramfoundation.com ↗
+            </a>
           </div>
 
-          <div className="maatram-intro-card">
-            <span className="mi-logo">🤝</span>
-            <div>
-              <h3>Maatram Foundation</h3>
-              <p>Maatram leads transformation in the lives of deserving underprivileged students by providing quality sponsored education, skill development, and placement readiness — grooming them to become the finest in society.</p>
-              <a href="https://www.maatramfoundation.com/" target="_blank" rel="noreferrer" className="maatram-link">Visit maatramfoundation.com →</a>
-            </div>
+          <div className="vol-bento-grid">
+            {VOLUNTEERING.map((v) => (
+              <div key={v.id} className="vc-bento-card nexus-glass">
+                <div className="vc-stripe" style={{ background: v.color }} />
+                <div className="vcb-head">
+                  <span
+                    className="vc-icon"
+                    style={{ background: `${v.color}18`, border: `1px solid ${v.color}38` }}
+                  >
+                    {v.icon}
+                  </span>
+                  <span className="vc-period mono">{v.period}</span>
+                </div>
+                <h4>{v.title}</h4>
+                <p className="vcb-desc">{v.desc}</p>
+                {v.highlights.map((h) => (
+                  <span key={h} className="vcb-highlight mono">
+                    ✦ {h}
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
+        </section>
 
-          <div className="vol-grid">
-            {volunteering.map((v, i) => <VolCard key={v.id} v={v} index={i} />)}
-          </div>
-        </motion.div>
-
-        {/* Certificate */}
-        <motion.div className="cert-banner" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
+        {/* Star of Excellence Certificate */}
+        <div className="cert-banner nexus-glass">
           <div className="cert-left">
             <span className="cert-icon">🏅</span>
             <div>
-              <h4>Star of Excellence Certificate</h4>
-              <p className="mono">Proof of conducted events & participation across college journey</p>
+              <h4>Star of Excellence — Official Portfolio of Proof</h4>
+              <p className="mono">
+                Verified documentation of events directed, organized &amp; won across college
+              </p>
             </div>
           </div>
-          <motion.a href="/star-of-excellence.pdf" target="_blank" rel="noreferrer" className="cert-btn" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <FiDownload /> View Certificate
-          </motion.a>
-        </motion.div>
-
+          <a href="/star-of-excellence.pdf" target="_blank" rel="noreferrer" className="cert-btn">
+            <FiDownload /> Open Certificate PDF
+          </a>
+        </div>
       </div>
     </PageWrapper>
   );

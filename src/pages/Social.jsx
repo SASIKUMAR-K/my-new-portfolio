@@ -1,77 +1,154 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FiGithub, FiLinkedin, FiInstagram, FiMail, FiSend, FiMapPin, FiPhone, FiArrowUpRight } from 'react-icons/fi';
+import {
+  FiGithub,
+  FiLinkedin,
+  FiInstagram,
+  FiMail,
+  FiSend,
+  FiMapPin,
+  FiPhone,
+  FiArrowUpRight,
+  FiCopy,
+  FiDownload,
+} from 'react-icons/fi';
 import { SiLeetcode } from 'react-icons/si';
 import PageWrapper from '../components/PageWrapper';
+import { PROFILE } from '../data/portfolioData';
+import { useNexus } from '../context/nexusContext';
+import { soundEngine } from '../utils/soundEngine';
 import './Social.css';
 
-const socials = [
-  { name: 'GitHub', handle: '@SASIKUMAR-K', icon: <FiGithub />, href: 'https://github.com/SASIKUMAR-K', color: '#e2e8f0', desc: 'Open source projects & contributions' },
-  { name: 'LinkedIn', handle: 'mr-sasikumar-k', icon: <FiLinkedin />, href: 'https://www.linkedin.com/in/mr-sasikumar-k/', color: '#0a66c2', desc: 'Professional network & career updates' },
-  { name: 'LeetCode', handle: 'SASIKUMAR-K', icon: <SiLeetcode />, href: 'https://leetcode.com/u/SASIKUMAR-K/', color: '#ffa116', desc: '600+ problems solved' },
-  { name: 'Instagram', handle: '@mr.sasikumar.k', icon: <FiInstagram />, href: 'https://www.instagram.com/mr.sasikumar.k/', color: '#e1306c', desc: 'Life behind the screen' },
-];
-
-const contactDetails = [
-  { icon: <FiMail />, label: 'Email', value: 'sasikumar05112004@gmail.com', href: 'mailto:sasikumar05112004@gmail.com' },
-  { icon: <FiPhone />, label: 'Phone', value: '+91 81221 04263', href: 'tel:+918122104263' },
-  { icon: <FiMapPin />, label: 'Location', value: 'Chennai, TN, India', href: null },
+const SOCIALS = [
+  {
+    name: 'GitHub',
+    handle: '@SASIKUMAR-K',
+    icon: <FiGithub />,
+    href: PROFILE.github,
+    color: '#e2e8f0',
+    desc: '35+ Open-source repositories & CI/CD pipelines',
+  },
+  {
+    name: 'LinkedIn',
+    handle: 'mr-sasikumar-k',
+    icon: <FiLinkedin />,
+    href: PROFILE.linkedin,
+    color: '#0a66c2',
+    desc: 'System Engineer @ TCS · 2,060+ followers',
+  },
+  {
+    name: 'LeetCode',
+    handle: 'SASIKUMAR-K',
+    icon: <SiLeetcode />,
+    href: PROFILE.leetcode,
+    color: '#ffa116',
+    desc: '600+ problems solved · 1,501 Contest Rating',
+  },
+  {
+    name: 'Instagram',
+    handle: '@mr.sasikumar.k',
+    icon: <FiInstagram />,
+    href: PROFILE.instagram,
+    color: '#e1306c',
+    desc: 'Moments, clubs & life behind the screen',
+  },
 ];
 
 export default function Social() {
+  const { showToast } = useNexus();
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const copyValue = (label, value) => {
+    navigator.clipboard?.writeText(value);
+    soundEngine.playSuccess();
+    showToast(`Copied ${label}: ${value}`);
+  };
+
+  const downloadVCard = () => {
+    const vcf = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `FN:${PROFILE.name}`,
+      'ORG:Tata Consultancy Services (TCS)',
+      'TITLE:System Engineer | Full-Stack & Cloud Architect',
+      `TEL;TYPE=CELL:${PROFILE.phoneRaw}`,
+      `EMAIL;TYPE=INTERNET:${PROFILE.email}`,
+      `URL:${PROFILE.portfolioUrl}`,
+      'ADR;TYPE=WORK:;;Chennai;Tamil Nadu;;India',
+      'END:VCARD',
+    ].join('\n');
+    const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Sasikumar_K_Contact.vcf';
+    a.click();
+    URL.revokeObjectURL(url);
+    soundEngine.playSuccess();
+    showToast('Downloaded Sasikumar_K_Contact.vcf');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    const res = await fetch('https://formspree.io/f/xbdpnord', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    });
-    setLoading(false);
-    if (res.ok) {
-      setSent(true);
-      setTimeout(() => setSent(false), 4000);
-      setForm({ name: '', email: '', message: '' });
+    try {
+      const res = await fetch('https://formspree.io/f/xbdpnord', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (res.ok) {
+        soundEngine.playSuccess();
+        setSent(true);
+        showToast('Transmission delivered! Sasikumar will reply within 24h.');
+        setTimeout(() => setSent(false), 4500);
+        setForm({ name: '', email: '', message: '' });
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <PageWrapper>
       <div className="section-wrapper">
-        <motion.p className="section-subtitle" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>// connect_with_me()</motion.p>
-        <motion.h1 className="section-title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          Let's <span className="gradient-text">Connect</span>
+        <span className="section-eyebrow">
+          <span className="section-eyebrow-dot" /> CHAPTER 09 // GLOBAL COMMS HUB
+        </span>
+        <motion.h1
+          className="section-title"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          Initiate <span className="gradient-text">Connection</span>
         </motion.h1>
-
-        <motion.p className="social-intro" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          Have a project in mind, a question, or just want to say hi? My inbox is always open.
-        </motion.p>
+        <p className="section-lead">
+          Building something ambitious, hiring for high-impact engineering, or want to talk systems &amp; chess? Reach out directly — response SLA under 24 hours.
+        </p>
 
         <div className="social-page-grid">
-
-          {/* LEFT — socials + contact info */}
+          {/* LEFT — Social Portals + Direct Comms */}
           <div className="social-left-col">
-
-            {/* Social cards */}
             <div className="social-cards-list">
-              {socials.map((s, i) => (
+              {SOCIALS.map((s, i) => (
                 <motion.a
-                  key={i}
+                  key={s.name}
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="social-row-card"
-                  initial={{ opacity: 0, x: -30 }}
+                  className="social-row-card nexus-glass"
+                  initial={{ opacity: 0, x: -24 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.08 }}
+                  transition={{ delay: i * 0.07 }}
                   whileHover={{ x: 6 }}
                   style={{ '--sc': s.color }}
                 >
-                  <div className="src-icon-wrap" style={{ background: s.color + '18', border: `1px solid ${s.color}44` }}>
+                  <div
+                    className="src-icon-wrap"
+                    style={{ background: `${s.color}18`, border: `1px solid ${s.color}44` }}
+                  >
                     <span style={{ color: s.color }}>{s.icon}</span>
                   </div>
                   <div className="src-info">
@@ -84,65 +161,136 @@ export default function Social() {
               ))}
             </div>
 
-            {/* Contact details */}
-            <motion.div className="contact-details-box" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-              {contactDetails.map((c, i) => (
-                <div key={i} className="contact-detail-row">
-                  <span className="cd-icon">{c.icon}</span>
-                  <div>
-                    <p className="cd-label mono">{c.label}</p>
-                    {c.href
-                      ? <a href={c.href} className="cd-value">{c.value}</a>
-                      : <p className="cd-value">{c.value}</p>
-                    }
-                  </div>
+            {/* Direct Telemetry + 1-Click Copy + vCard */}
+            <div className="contact-details-box nexus-glass">
+              <div className="contact-detail-row">
+                <span className="cd-icon">
+                  <FiMail />
+                </span>
+                <div className="cd-mid">
+                  <p className="cd-label mono">DIRECT EMAIL</p>
+                  <a href={`mailto:${PROFILE.email}`} className="cd-value">
+                    {PROFILE.email}
+                  </a>
                 </div>
-              ))}
-            </motion.div>
+                <button
+                  type="button"
+                  className="cd-copy-btn mono"
+                  onClick={() => copyValue('Email', PROFILE.email)}
+                >
+                  <FiCopy /> Copy
+                </button>
+              </div>
+
+              <div className="contact-detail-row">
+                <span className="cd-icon">
+                  <FiPhone />
+                </span>
+                <div className="cd-mid">
+                  <p className="cd-label mono">VOICE / WHATSAPP</p>
+                  <a href={`tel:${PROFILE.phoneRaw}`} className="cd-value">
+                    {PROFILE.phone}
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  className="cd-copy-btn mono"
+                  onClick={() => copyValue('Phone', PROFILE.phone)}
+                >
+                  <FiCopy /> Copy
+                </button>
+              </div>
+
+              <div className="contact-detail-row">
+                <span className="cd-icon">
+                  <FiMapPin />
+                </span>
+                <div className="cd-mid">
+                  <p className="cd-label mono">COORDINATES</p>
+                  <p className="cd-value">
+                    {PROFILE.location} <span className="mono cd-coords">({PROFILE.coords})</span>
+                  </p>
+                </div>
+              </div>
+
+              <button type="button" className="vcard-btn mono" onClick={downloadVCard}>
+                <FiDownload /> Download Digital Business Card (.vcf)
+              </button>
+            </div>
           </div>
 
-          {/* RIGHT — contact form */}
-          <motion.div className="contact-form-col" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 }}>
+          {/* RIGHT — Direct Transmission Form */}
+          <motion.div
+            className="contact-form-col nexus-glass"
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+          >
             <div className="form-header">
-              <span className="mono form-tag">// send_message()</span>
-              <h3>Drop me a message</h3>
-              <p>I'll get back to you within 24 hours.</p>
+              <span className="mono form-tag">// DIRECT_TRANSMISSION_CHANNEL</span>
+              <h3>Send a Direct Message</h3>
+              <p>Delivered straight to my inbox — typical response within 24 hours.</p>
             </div>
 
             <form className="contact-form" onSubmit={handleSubmit}>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Name</label>
-                  <input type="text" placeholder="Your name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required />
+                  <label htmlFor="c-name">Your Name</label>
+                  <input
+                    id="c-name"
+                    type="text"
+                    placeholder="Ada Lovelace"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    required
+                  />
                 </div>
                 <div className="form-group">
-                  <label>Email</label>
-                  <input type="email" placeholder="your@email.com" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} required />
+                  <label htmlFor="c-email">Email Address</label>
+                  <input
+                    id="c-email"
+                    type="email"
+                    placeholder="ada@company.com"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    required
+                  />
                 </div>
               </div>
+
               <div className="form-group">
-                <label>Message</label>
-                <textarea placeholder="Tell me about your project or just say hi..." rows={6} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} required />
+                <label htmlFor="c-msg">Message Payload</label>
+                <textarea
+                  id="c-msg"
+                  placeholder="Tell me about your engineering role, project idea, or collaboration..."
+                  rows={6}
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  required
+                />
               </div>
 
               <motion.button
                 type="submit"
                 className={`submit-btn ${sent ? 'sent' : ''}`}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
                 disabled={loading}
               >
                 {sent ? (
-                  <><span>✓</span> Message Sent!</>
+                  <>✓ Transmission Sent!</>
                 ) : loading ? (
-                  <><span className="spinner" /> Sending...</>
+                  <>
+                    <span className="spinner" /> Transmitting...
+                  </>
                 ) : (
-                  <><FiSend /> Send Message</>
+                  <>
+                    <FiSend /> Transmit Message
+                  </>
                 )}
               </motion.button>
             </form>
           </motion.div>
-
         </div>
       </div>
     </PageWrapper>
